@@ -48,6 +48,7 @@ describe('household service with an in-memory PostgreSQL database', () => {
       CREATE TABLE users (
         id text PRIMARY KEY,
         household_id text,
+        household_joined_at timestamptz,
         name text NOT NULL,
         email text NOT NULL UNIQUE,
         password_hash text NOT NULL
@@ -76,10 +77,11 @@ describe('household service with an in-memory PostgreSQL database', () => {
     });
 
     const membership = await pool.query(
-      'SELECT household_id FROM users WHERE id = $1',
+      'SELECT household_id, household_joined_at FROM users WHERE id = $1',
       [OWNER_ID],
     );
     expect(membership.rows[0].household_id).toBe(household.id);
+    expect(membership.rows[0].household_joined_at).not.toBeNull();
   });
 
   test('prevents a user from creating or joining a second household', async () => {
@@ -119,6 +121,15 @@ describe('household service with an in-memory PostgreSQL database', () => {
       inviteCode: 'JOINME',
       members: [OWNER_ID, MEMBER_ID],
     });
+
+    const membership = await pool.query(
+      'SELECT household_id, household_joined_at FROM users WHERE id = $1',
+      [MEMBER_ID],
+    );
+
+    expect(membership.rows[0].household_id).toBe(HOUSEHOLD_ID);
+    expect(membership.rows[0].household_joined_at).not.toBeNull();
+
   });
 
   test('returns only the current users household', async () => {

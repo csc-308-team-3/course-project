@@ -48,10 +48,13 @@ describe('household service with mocked database calls', () => {
       members: [USER_ID],
     });
 
-    expect(query).toHaveBeenCalledWith('UPDATE users SET household_id = $1 WHERE id = $2', [
-      HOUSEHOLD_ID,
-      USER_ID,
-    ]);
+    expect(query).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /UPDATE users\s+SET household_id = \$1,\s+household_joined_at = CURRENT_TIMESTAMP\s+WHERE id = \$2/,
+      ),
+      [HOUSEHOLD_ID, USER_ID],
+    );
+
     expect(client.release).toHaveBeenCalledTimes(1);
   });
 
@@ -91,6 +94,13 @@ describe('household service with mocked database calls', () => {
       inviteCode: 'A1B2C3D4E5',
       members: [USER_ID, MEMBER_ID],
     });
+
+    expect(successQuery).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /UPDATE users\s+SET household_id = \$1,\s+household_joined_at = CURRENT_TIMESTAMP\s+WHERE id = \$2/,
+      ),
+      [HOUSEHOLD_ID, MEMBER_ID],
+    );
 
     const missingQuery = jest
       .fn()
