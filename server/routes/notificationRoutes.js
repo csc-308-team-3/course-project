@@ -4,7 +4,9 @@ const {
   getPreferences,
   updatePreferences,
 } = require('../controllers/notificationController');
-const { requireAuthenticatedUser } = require('../controllers/householdController');
+const {
+  requireAuthenticatedUser,
+} = require('../controllers/householdController');
 
 const router = express.Router();
 router.use(requireAuthenticatedUser);
