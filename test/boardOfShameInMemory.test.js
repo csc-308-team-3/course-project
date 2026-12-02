@@ -195,6 +195,19 @@ describe('board of shame service with an in-memory database', () => {
     expect(board.map((chore) => chore.title)).toEqual(['Our chore']);
   });
 
+  test('creates the missed chores table when it does not exist yet', async () => {
+    const before = await pool.query(
+      "SELECT 1 FROM information_schema.tables WHERE table_name = 'missed_chores'",
+    );
+    expect(before.rows).toHaveLength(0);
+
+    await addChore();
+    const board = await getBoardOfShame(HOUSEHOLD_ID);
+
+    expect(board).toHaveLength(1);
+    expect(await missedRows()).toHaveLength(1);
+  });
+
   test('lists the most recently missed chores first', async () => {
     await getBoardOfShame(HOUSEHOLD_ID);
     const older = await addChore({ title: 'Older', assigneeId: SAM_ID });
