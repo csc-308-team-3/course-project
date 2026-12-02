@@ -86,12 +86,9 @@ beforeEach(async () => {
       status text NOT NULL,
       completed_at timestamptz
     );
-    CREATE TABLE missed_chores (
-      chore_instance_id uuid PRIMARY KEY REFERENCES chore_instances(id),
-      user_id uuid NOT NULL REFERENCES users(id),
-      missed_at timestamptz NOT NULL DEFAULT NOW()
-    );
   `);
+  // missed_chores is not created here: the service creates it from
+  // server/migrations/missed-chores.sql the first time the board loads.
 
   await pool.query(
     `INSERT INTO users (id, household_id, name) VALUES
@@ -199,6 +196,7 @@ describe('board of shame service with an in-memory database', () => {
   });
 
   test('lists the most recently missed chores first', async () => {
+    await getBoardOfShame(HOUSEHOLD_ID);
     const older = await addChore({ title: 'Older', assigneeId: SAM_ID });
     const newer = await addChore({ title: 'Newer' });
     await pool.query(
