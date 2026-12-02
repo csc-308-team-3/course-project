@@ -3,7 +3,9 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ChoreProvider } from './context/ChoreContext';
 import { HouseholdProvider, useHousehold } from './context/HouseholdContext';
 import ChoreDetailsPage from './pages/ChoreDetailsPage';
+import ChoreSwapRequestPage from './pages/ChoreSwapRequestPage';
 import HouseholdPage from './pages/HouseholdPage';
+import CalendarPage from './pages/CalendarPage';
 import LoginPage from './pages/LoginPage';
 import NoHouseholdPage from './pages/NoHouseholdPage';
 import ProfilePage from './pages/ProfilePage';
@@ -11,7 +13,7 @@ import RegisterPage from './pages/RegisterPage';
 import AwardsPage from './pages/AwardsPage';
 import AddChorePage from './pages/AddChorePage';
 
-function HouseholdRoute() {
+function HouseholdRoute({ children }) {
   const { user } = useAuth();
   const { hasHousehold, loading } = useHousehold();
 
@@ -20,7 +22,22 @@ function HouseholdRoute() {
   }
 
   return user?.householdId || hasHousehold ? (
-    <HouseholdPage />
+    (children ?? <HouseholdPage />)
+  ) : (
+    <Navigate to="/no-household" replace />
+  );
+}
+
+function CalendarRoute() {
+  const { user } = useAuth();
+  const { hasHousehold, loading } = useHousehold();
+
+  if (loading) {
+    return <main className="app-page">Loading household...</main>;
+  }
+
+  return user?.householdId || hasHousehold ? (
+    <CalendarPage />
   ) : (
     <Navigate to="/no-household" replace />
   );
@@ -65,7 +82,17 @@ function App() {
                 path="/household/chores/new"
                 element={
                   <ProtectedRoute>
-                    <AddChorePage />
+                    <HouseholdRoute>
+                      <AddChorePage />
+                    </HouseholdRoute>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/calendar"
+                element={
+                  <ProtectedRoute>
+                    <CalendarRoute />
                   </ProtectedRoute>
                 }
               />
@@ -74,6 +101,16 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <ChoreDetailsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/household/chore-swap-requests/:choreInstanceId"
+                element={
+                  <ProtectedRoute>
+                    <HouseholdRoute>
+                      <ChoreSwapRequestPage />
+                    </HouseholdRoute>
                   </ProtectedRoute>
                 }
               />

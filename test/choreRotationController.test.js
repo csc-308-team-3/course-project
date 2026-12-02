@@ -66,7 +66,7 @@ describe('generateChoreRotations controller', () => {
     expect(response.json).toHaveBeenCalledWith(rotationResult);
   });
 
-    test('returns the service error status and message', async () => {
+  test('returns the service error status and message', async () => {
     choreRotationService.generateChoreRotations.mockRejectedValue(
       new choreRotationService.ChoreRotationServiceError(
         403,

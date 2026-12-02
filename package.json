@@ -8,7 +8,7 @@
     "start": "node server/server.js",
     "dev": "node --watch server/server.js",
     "db:check": "node server/checkDatabase.js",
-    "lint": "eslint .",
+    "lint": "eslint . && npx prettier --check .",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "dev:all": "concurrently \"npm run dev\" \"npm --prefix frontend run dev\""
@@ -45,6 +45,7 @@
     "dotenv": "^18.0.7",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
+    "google-auth-library": "^11.3.1",
     "pg": "^8.23.1"
   }
 }

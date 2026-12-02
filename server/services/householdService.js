@@ -95,10 +95,13 @@ async function createHousehold(userId, { name }) {
       }
     }
 
-    await client.query('UPDATE users SET household_id = $1 WHERE id = $2', [
-      household.id,
-      userId,
-    ]);
+    await client.query(
+      `UPDATE users
+      SET household_id = $1,
+          household_joined_at = CURRENT_TIMESTAMP
+      WHERE id = $2`,
+      [household.id, userId],
+    );
 
     return fetchHousehold(client, household.id);
   });
@@ -140,10 +143,13 @@ async function joinHousehold(userId, inviteCode) {
     }
 
     const householdId = householdResult.rows[0].id;
-    await client.query('UPDATE users SET household_id = $1 WHERE id = $2', [
-      householdId,
-      userId,
-    ]);
+    await client.query(
+      `UPDATE users
+       SET household_id = $1,
+           household_joined_at = CURRENT_TIMESTAMP
+       WHERE id = $2`,
+      [householdId, userId],
+    );
 
     return fetchHousehold(client, householdId);
   });
