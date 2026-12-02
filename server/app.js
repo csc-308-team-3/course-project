@@ -13,6 +13,7 @@ const choreRotationRoutes = require('./routes/choreRotationRoutes');
 const householdRoutes = require('./routes/householdRoutes');
 const weeklyBoardRoutes = require('./routes/weeklyBoardRoutes');
 const profileRoutes = require('./routes/profileRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
 const {
   attachAuthenticatedUser,
 } = require('./middleware/attachAuthenticatedUser');
@@ -61,6 +62,7 @@ function createApp() {
   app.use('/auth', authRoutes);
   app.use('/api/households', leaderboardRoutes);
   app.use(attachAuthenticatedUser);
+  app.use('/api/notifications', notificationRoutes);
   app.use('/api/households', announcementRoutes);
   app.use('/api/households', choreRotationRoutes);
   app.use('/api/households', choreSwapRequestRoutes);
