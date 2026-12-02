@@ -69,7 +69,7 @@
 .shame-row {
   display: grid;
   gap: 12px;
-  grid-template-columns: 1.4fr 1fr 110px 150px;
+  grid-template-columns: 1.4fr 1fr 90px 170px;
 }
 
 .shame-list-labels {
@@ -96,6 +96,7 @@
   font-weight: 800;
   justify-self: start;
   padding: 5px 10px;
+  white-space: nowrap;
 }
 
 .shame-status-open {
