@@ -98,13 +98,17 @@
 }
 
 .calendar-day {
+  border-bottom: 1px solid var(--border);
   border-right: 1px solid var(--border);
-  border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-height: 125px;
   padding: 10px;
+}
+
+.calendar-day:nth-child(-n + 14) {
+  border-top: 1px solid var(--border);
 }
 
 .calendar-day:nth-child(7n) {
