@@ -46,22 +46,38 @@ describe('notification service', () => {
     expect(getPool).not.toHaveBeenCalled();
   });
 
-  test('creates assignment reminders only when an instance is newly assigned', async () => {
+  test('enforces disabled assignment preferences when creating an assignment reminder', async () => {
+    const query = jest.fn().mockResolvedValue({ rows: [] });
+
+    await expect(createAssignmentNotification({ query }, {
+      id: 'instance-1', assigneeId: 'user-1', title: 'Dishes', dueDate: '2026-12-02',
+    })).resolves.toBeNull();
+    expect(query.mock.calls[0][0]).toMatch(/assignment_enabled/);
+    expect(query.mock.calls[0][0]).toMatch(/WHERE COALESCE/);
+  });
+
+  test('deduplicates assignment reminders for the same chore instance', async () => {
     const query = jest.fn().mockResolvedValue({ rows: [{ id: 'notice-1' }] });
 
     await expect(createAssignmentNotification({ query }, {
       id: 'instance-1', assigneeId: 'user-1', title: 'Dishes', dueDate: '2026-12-02',
     })).resolves.toEqual({ id: 'notice-1' });
-    expect(query.mock.calls[0][0]).toMatch(/ON CONFLICT \(user_id, chore_instance_id, type\)/);
+    expect(query.mock.calls[0][0]).toMatch(/ON CONFLICT DO NOTHING/);
   });
 
-  test('generates due-soon reminders only for the requested user', async () => {
-    const query = jest.fn().mockResolvedValue({ rows: [] });
+  test('uses the configured due-soon time window for only the requested user', async () => {
+    const query = jest.fn().mockResolvedValue({
+      rows: [{ id: 'notice-1', choreInstanceId: 'instance-1', type: 'chore_due_soon' }],
+    });
     getPool.mockReturnValue({ query });
 
-    await expect(createDueSoonReminders('user-1')).resolves.toEqual([]);
+    await expect(createDueSoonReminders('user-1')).resolves.toEqual([
+      { id: 'notice-1', choreInstanceId: 'instance-1', type: 'chore_due_soon' },
+    ]);
     expect(query.mock.calls[0][1]).toEqual(['user-1']);
     expect(query.mock.calls[0][0]).toMatch(/ci\.assignee_id = \$1/);
-    expect(query.mock.calls[0][0]).toMatch(/ON CONFLICT \(user_id, chore_instance_id, type\)/);
+    expect(query.mock.calls[0][0]).toMatch(/\(ci\.due_date \+ ci\.due_time\) > now\(\)/);
+    expect(query.mock.calls[0][0]).toMatch(/due_soon_minutes/);
+    expect(query.mock.calls[0][0]).toMatch(/ON CONFLICT DO NOTHING/);
   });
 });

@@ -85,7 +85,7 @@ async function createAssignmentNotification(client, assignment) {
     `INSERT INTO notifications (user_id, chore_instance_id, type, message)
      SELECT $1, $2, 'chore_assigned', $3
      WHERE COALESCE((SELECT assignment_enabled FROM notification_preferences WHERE user_id = $1), true)
-     ON CONFLICT (user_id, chore_instance_id, type) WHERE chore_instance_id IS NOT NULL DO NOTHING
+     ON CONFLICT DO NOTHING
      RETURNING id, type, message, sent_at AS "sentAt"`,
     [
       assignment.assigneeId,
@@ -112,7 +112,7 @@ async function createDueSoonReminders(userId) {
        AND (ci.due_date + ci.due_time) > now()
        AND (ci.due_date + ci.due_time) <= now()
            + (COALESCE(preferences.due_soon_minutes, 60) * interval '1 minute')
-     ON CONFLICT (user_id, chore_instance_id, type) WHERE chore_instance_id IS NOT NULL DO NOTHING
+     ON CONFLICT DO NOTHING
      RETURNING id, chore_instance_id AS "choreInstanceId", type, message, sent_at AS "sentAt"`,
     [userId],
   );
