@@ -13,27 +13,43 @@ function normalizePreferences(preferences) {
 
   if (preferences.assignmentEnabled !== undefined) {
     if (typeof preferences.assignmentEnabled !== 'boolean') {
-      throw new NotificationServiceError(400, 'assignmentEnabled must be true or false.');
+      throw new NotificationServiceError(
+        400,
+        'assignmentEnabled must be true or false.',
+      );
     }
     value.assignmentEnabled = preferences.assignmentEnabled;
   }
 
   if (preferences.dueSoonEnabled !== undefined) {
     if (typeof preferences.dueSoonEnabled !== 'boolean') {
-      throw new NotificationServiceError(400, 'dueSoonEnabled must be true or false.');
+      throw new NotificationServiceError(
+        400,
+        'dueSoonEnabled must be true or false.',
+      );
     }
     value.dueSoonEnabled = preferences.dueSoonEnabled;
   }
 
   if (preferences.dueSoonMinutes !== undefined) {
-    if (!Number.isInteger(preferences.dueSoonMinutes) || preferences.dueSoonMinutes < 1 || preferences.dueSoonMinutes > 10080) {
-      throw new NotificationServiceError(400, 'dueSoonMinutes must be an integer from 1 to 10080.');
+    if (
+      !Number.isInteger(preferences.dueSoonMinutes) ||
+      preferences.dueSoonMinutes < 1 ||
+      preferences.dueSoonMinutes > 10080
+    ) {
+      throw new NotificationServiceError(
+        400,
+        'dueSoonMinutes must be an integer from 1 to 10080.',
+      );
     }
     value.dueSoonMinutes = preferences.dueSoonMinutes;
   }
 
   if (Object.keys(value).length === 0) {
-    throw new NotificationServiceError(400, 'Provide at least one notification preference.');
+    throw new NotificationServiceError(
+      400,
+      'Provide at least one notification preference.',
+    );
   }
 
   return value;
