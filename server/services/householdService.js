@@ -100,10 +100,7 @@ async function createHousehold(userId, { name }) {
       SET household_id = $1,
           household_joined_at = CURRENT_TIMESTAMP
       WHERE id = $2`,
-      [
-        household.id,
-        userId,
-      ],
+      [household.id, userId],
     );
 
     return fetchHousehold(client, household.id);
@@ -151,10 +148,7 @@ async function joinHousehold(userId, inviteCode) {
        SET household_id = $1,
            household_joined_at = CURRENT_TIMESTAMP
        WHERE id = $2`,
-      [
-        householdId,
-        userId,
-      ],
+      [householdId, userId],
     );
 
     return fetchHousehold(client, householdId);

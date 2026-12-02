@@ -94,4 +94,4 @@ async function updateProfile(userId, { name, email }) {
 module.exports = {
   getProfileByUserId,
   updateProfile,
-}; 
+};

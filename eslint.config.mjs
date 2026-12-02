@@ -31,10 +31,10 @@ export default defineConfig([
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {
-  files: ['frontend/src/**/*.{js,jsx}'],
-  settings: { react: { version: 'detect' } },
-  rules: {
-    'react/prop-types': 'off',
+    files: ['frontend/src/**/*.{js,jsx}'],
+    settings: { react: { version: 'detect' } },
+    rules: {
+      'react/prop-types': 'off',
+    },
   },
-},
 ]);

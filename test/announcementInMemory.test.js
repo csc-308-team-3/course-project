@@ -53,14 +53,12 @@ describe('weekly announcements with an in-memory PostgreSQL database', () => {
     const householdId = '11111111-1111-1111-1111-111111111111';
     const userId = '22222222-2222-2222-2222-222222222222';
 
-    await pool.query('INSERT INTO households (id) VALUES ($1)', [
+    await pool.query('INSERT INTO households (id) VALUES ($1)', [householdId]);
+
+    await pool.query('INSERT INTO users (id, household_id) VALUES ($1, $2)', [
+      userId,
       householdId,
     ]);
-
-    await pool.query(
-      'INSERT INTO users (id, household_id) VALUES ($1, $2)',
-      [userId, householdId],
-    );
 
     getPool.mockReturnValue(pool);
 
@@ -116,11 +114,7 @@ describe('weekly announcements with an in-memory PostgreSQL database', () => {
 
     expect(countBeforeDelete.rows[0].total).toBe(1);
 
-    await deleteWeeklyAnnouncement(
-      userId,
-      householdId,
-      '2026-11-02',
-    );
+    await deleteWeeklyAnnouncement(userId, householdId, '2026-11-02');
 
     const deletedAnnouncement = await getWeeklyAnnouncement(
       userId,

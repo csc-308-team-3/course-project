@@ -129,7 +129,6 @@ describe('household service with an in-memory PostgreSQL database', () => {
 
     expect(membership.rows[0].household_id).toBe(HOUSEHOLD_ID);
     expect(membership.rows[0].household_joined_at).not.toBeNull();
-
   });
 
   test('returns only the current users household', async () => {
@@ -138,11 +137,15 @@ describe('household service with an in-memory PostgreSQL database', () => {
     await addUser(pool, OWNER_ID, HOUSEHOLD_ID);
     await addUser(pool, MEMBER_ID, SECOND_HOUSEHOLD_ID);
 
-    await expect(householdService.getCurrentHousehold(OUTSIDER_ID)).rejects.toMatchObject({
+    await expect(
+      householdService.getCurrentHousehold(OUTSIDER_ID),
+    ).rejects.toMatchObject({
       status: 401,
     });
 
-    await expect(householdService.getCurrentHousehold(OWNER_ID)).resolves.toEqual({
+    await expect(
+      householdService.getCurrentHousehold(OWNER_ID),
+    ).resolves.toEqual({
       id: HOUSEHOLD_ID,
       name: `Household ${HOUSEHOLD_ID}`,
       inviteCode: 'JOINME',
@@ -164,7 +167,9 @@ describe('household service with an in-memory PostgreSQL database', () => {
       { id: OWNER_ID, household_id: HOUSEHOLD_ID },
       { id: MEMBER_ID, household_id: null },
     ]);
-    await expect(householdService.getCurrentHousehold(OWNER_ID)).resolves.not.toBeNull();
+    await expect(
+      householdService.getCurrentHousehold(OWNER_ID),
+    ).resolves.not.toBeNull();
   });
 
   test('deletes a household when its final member leaves and rejects outsiders', async () => {
@@ -178,11 +183,14 @@ describe('household service with an in-memory PostgreSQL database', () => {
 
     await householdService.leaveHousehold(OWNER_ID, HOUSEHOLD_ID);
 
-    const household = await pool.query('SELECT id FROM households WHERE id = $1', [
-      HOUSEHOLD_ID,
-    ]);
+    const household = await pool.query(
+      'SELECT id FROM households WHERE id = $1',
+      [HOUSEHOLD_ID],
+    );
     expect(household.rows).toEqual([]);
-    await expect(householdService.getCurrentHousehold(OWNER_ID)).resolves.toBeNull();
+    await expect(
+      householdService.getCurrentHousehold(OWNER_ID),
+    ).resolves.toBeNull();
   });
 
   test('rotates an invite code and invalidates the previous code', async () => {
@@ -190,7 +198,10 @@ describe('household service with an in-memory PostgreSQL database', () => {
     await addUser(pool, OWNER_ID, HOUSEHOLD_ID);
     await addUser(pool, MEMBER_ID);
 
-    const household = await householdService.rotateInviteCode(OWNER_ID, HOUSEHOLD_ID);
+    const household = await householdService.rotateInviteCode(
+      OWNER_ID,
+      HOUSEHOLD_ID,
+    );
 
     expect(household.inviteCode).toMatch(/^[0-9A-F]{10}$/);
     expect(household.inviteCode).not.toBe('OLD-CODE');

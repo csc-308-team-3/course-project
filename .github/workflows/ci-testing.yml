@@ -37,4 +37,3 @@ jobs:
         run: npm --prefix frontend ci
       - name: Test project
         run: npm test
-      

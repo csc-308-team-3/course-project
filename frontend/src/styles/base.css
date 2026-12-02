@@ -133,7 +133,9 @@ input:focus {
   cursor: pointer;
   font-weight: 800;
   padding: 14px;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
   width: 100%;
 }
 

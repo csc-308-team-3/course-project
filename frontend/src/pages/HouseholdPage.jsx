@@ -95,7 +95,8 @@ function HouseholdPage() {
   const [announcementLoading, setAnnouncementLoading] = useState(true);
   const [announcementSaving, setAnnouncementSaving] = useState(false);
   const [isEditingAnnouncement, setIsEditingAnnouncement] = useState(false);
-  const [isClearAnnouncementDialogOpen, setIsClearAnnouncementDialogOpen] = useState(false);
+  const [isClearAnnouncementDialogOpen, setIsClearAnnouncementDialogOpen] =
+    useState(false);
 
   useEffect(() => {
     async function loadBoard() {
@@ -467,7 +468,6 @@ function HouseholdPage() {
                         Clear
                       </button>
                     )}
-
                   </div>
                 </form>
               )}
@@ -614,47 +614,46 @@ function HouseholdPage() {
         </section>
       </section>
 
-    {isClearAnnouncementDialogOpen && (
-      <div className="announcement-dialog-backdrop">
-        <section
-          className="announcement-clear-dialog"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="clear-announcement-title"
-        >
-          <h2 id="clear-announcement-title">Clear announcement?</h2>
+      {isClearAnnouncementDialogOpen && (
+        <div className="announcement-dialog-backdrop">
+          <section
+            className="announcement-clear-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="clear-announcement-title"
+          >
+            <h2 id="clear-announcement-title">Clear announcement?</h2>
 
-          <p>
-            Are you sure you want to remove this week&apos;s announcement?
-          </p>
+            <p>
+              Are you sure you want to remove this week&apos;s announcement?
+            </p>
 
-          {announcementError && (
-            <p className="announcement-error">{announcementError}</p>
-          )}
+            {announcementError && (
+              <p className="announcement-error">{announcementError}</p>
+            )}
 
-          <div className="announcement-dialog-actions">
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={closeClearAnnouncementDialog}
-              disabled={announcementSaving}
-            >
-              Keep
-            </button>
+            <div className="announcement-dialog-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={closeClearAnnouncementDialog}
+                disabled={announcementSaving}
+              >
+                Keep
+              </button>
 
-            <button
-              type="button"
-              className="small-primary-button announcement-confirm-clear-button"
-              onClick={clearAnnouncement}
-              disabled={announcementSaving}
-            >
-              {announcementSaving ? 'Clearing...' : 'Clear'}
-            </button>
-          </div>
-        </section>
-      </div>
-    )}
-
+              <button
+                type="button"
+                className="small-primary-button announcement-confirm-clear-button"
+                onClick={clearAnnouncement}
+                disabled={announcementSaving}
+              >
+                {announcementSaving ? 'Clearing...' : 'Clear'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

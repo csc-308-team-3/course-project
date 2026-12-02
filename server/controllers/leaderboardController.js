@@ -1,14 +1,18 @@
 const leaderboardService = require('../services/leaderboardService');
 
 function isValidUuid(value) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    value,
+  );
 }
 
 async function getLeaderboard(request, response) {
   const { householdId } = request.params;
 
   if (!isValidUuid(householdId)) {
-    return response.status(400).json({ error: 'A valid household ID is required.' });
+    return response
+      .status(400)
+      .json({ error: 'A valid household ID is required.' });
   }
 
   try {

@@ -11,8 +11,7 @@ function isValidDate(value) {
 
   // This also rejects impossible dates such as 2026-02-30.
   return (
-    !Number.isNaN(date.getTime()) &&
-    date.toISOString().slice(0, 10) === value
+    !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
   );
 }
 
@@ -35,8 +34,7 @@ function validateWeekStart(weekStart) {
 function validateAnnouncement(body) {
   const errors = [];
   const weekStart = body?.weekStart;
-  const message =
-    typeof body?.message === 'string' ? body.message.trim() : '';
+  const message = typeof body?.message === 'string' ? body.message.trim() : '';
 
   const weekStartError = validateWeekStart(weekStart);
 
@@ -47,7 +45,9 @@ function validateAnnouncement(body) {
   if (!message) {
     errors.push('Announcement message is required.');
   } else if (message.length > MAX_ANNOUNCEMENT_LENGTH) {
-    errors.push(`Announcement message must be ${MAX_ANNOUNCEMENT_LENGTH} characters or fewer.`);
+    errors.push(
+      `Announcement message must be ${MAX_ANNOUNCEMENT_LENGTH} characters or fewer.`,
+    );
   }
 
   return {

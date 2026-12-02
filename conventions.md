@@ -6,13 +6,13 @@ This document defines how our team creates issues, names branches, makes commits
 
 Our project board uses the following columns:
 
-| Status | Meaning | Action |
-| --- | --- | --- |
-| **Backlog** | Proposed work that has not yet been prioritized. | Refine the issue and move it to TODO when ready. |
-| **TODO** | Prioritized issue ready to be taken on. | Assign yourself before starting. |
-| **In progress** | Issue is actively being worked on. | Create the issue branch and keep the issue updated. |
-| **In review** | Work is implemented and its PR is open. | Request review and address feedback. |
-| **Done** | PR is merged into `main` and the issue is closed. | Confirm the board status and issue closure. |
+| Status          | Meaning                                           | Action                                              |
+| --------------- | ------------------------------------------------- | --------------------------------------------------- |
+| **Backlog**     | Proposed work that has not yet been prioritized.  | Refine the issue and move it to TODO when ready.    |
+| **TODO**        | Prioritized issue ready to be taken on.           | Assign yourself before starting.                    |
+| **In progress** | Issue is actively being worked on.                | Create the issue branch and keep the issue updated. |
+| **In review**   | Work is implemented and its PR is open.           | Request review and address feedback.                |
+| **Done**        | PR is merged into `main` and the issue is closed. | Confirm the board status and issue closure.         |
 
 ### Taking on an issue
 
@@ -106,7 +106,7 @@ Clearly list functionality **not included** in this issue to prevent scope creep
 
 The outer fence uses **four backticks** so the three-backtick Markdown block can appear literally in this file.
 
-````markdown
+```markdown
 ## Overview
 
 [Briefly explain what needs to be implemented and why.]
@@ -116,6 +116,7 @@ The outer fence uses **four backticks** so the three-backtick Markdown block can
 ## Dependencies
 
 - Depends on: #<issue-number> — [What this issue provides]
+
 <!-- If none: replace the line above with "None". -->
 
 ---
@@ -141,7 +142,7 @@ The outer fence uses **four backticks** so the three-backtick Markdown block can
 
 - [Explicitly excluded functionality]
 - [Explicitly excluded functionality]
-````
+```
 
 ## 4. Branch Naming
 
@@ -151,17 +152,17 @@ Use one issue branch per issue, named:
 
 For example: `feature/1-2-main-page-frontend`.
 
-| Branch prefix | When to use it | Example |
-| --- | --- | --- |
-| `feature/` | New feature or functionality | `feature/1-2-main-page-frontend` |
-| `fix/` | Bug fix | `fix/2-3-login-validation` |
-| `docs/` | Documentation | `docs/3-1-update-readme` |
-| `test/` | Tests | `test/1-3-main-page-tests` |
-| `refactor/` | Code restructuring without behavior changes | `refactor/4-1-simplify-api-handler` |
-| `chore/` | Maintenance, configuration, dependency updates | `chore/5-1-configure-eslint` |
-| `style/` | Formatting-only changes | `style/6-1-format-components` |
-| `perf/` | Performance improvements | `perf/7-1-optimize-query` |
-| `ci/` | CI/CD pipeline changes | `ci/8-1-add-github-actions` |
+| Branch prefix | When to use it                                 | Example                             |
+| ------------- | ---------------------------------------------- | ----------------------------------- |
+| `feature/`    | New feature or functionality                   | `feature/1-2-main-page-frontend`    |
+| `fix/`        | Bug fix                                        | `fix/2-3-login-validation`          |
+| `docs/`       | Documentation                                  | `docs/3-1-update-readme`            |
+| `test/`       | Tests                                          | `test/1-3-main-page-tests`          |
+| `refactor/`   | Code restructuring without behavior changes    | `refactor/4-1-simplify-api-handler` |
+| `chore/`      | Maintenance, configuration, dependency updates | `chore/5-1-configure-eslint`        |
+| `style/`      | Formatting-only changes                        | `style/6-1-format-components`       |
+| `perf/`       | Performance improvements                       | `perf/7-1-optimize-query`           |
+| `ci/`         | CI/CD pipeline changes                         | `ci/8-1-add-github-actions`         |
 
 **Rules:** Always branch off an up-to-date `main`. Use lowercase, hyphenated issue names. Keep each branch focused on its issue. Do not commit directly to `main` or work on an unrelated issue in the same branch.
 
@@ -173,18 +174,18 @@ Use the following Conventional Commits-style format for **every commit within th
 
 **GitHub issue numbers are required in PR descriptions, not in commit messages.** Keep each commit message focused on the specific change.
 
-| Prefix | Purpose | Example |
-| --- | --- | --- |
-| `feat:` | New functionality | `feat: implement main page frontend` |
-| `fix:` | Bug fix | `fix: correct login form validation` |
-| `docs:` | Documentation | `docs: add local development instructions` |
-| `test:` | Tests | `test: add cooking plan API tests` |
+| Prefix      | Purpose                                | Example                                      |
+| ----------- | -------------------------------------- | -------------------------------------------- |
+| `feat:`     | New functionality                      | `feat: implement main page frontend`         |
+| `fix:`      | Bug fix                                | `fix: correct login form validation`         |
+| `docs:`     | Documentation                          | `docs: add local development instructions`   |
+| `test:`     | Tests                                  | `test: add cooking plan API tests`           |
 | `refactor:` | Behavior-preserving code restructuring | `refactor: extract reusable form validation` |
-| `chore:` | Maintenance/configuration | `chore: configure eslint` |
-| `style:` | Formatting-only changes | `style: format React components` |
-| `perf:` | Performance improvements | `perf: reduce unnecessary database queries` |
-| `ci:` | CI workflows | `ci: run tests on pull requests` |
-| `build:` | Build tooling/dependencies | `build: configure vite` |
+| `chore:`    | Maintenance/configuration              | `chore: configure eslint`                    |
+| `style:`    | Formatting-only changes                | `style: format React components`             |
+| `perf:`     | Performance improvements               | `perf: reduce unnecessary database queries`  |
+| `ci:`       | CI workflows                           | `ci: run tests on pull requests`             |
+| `build:`    | Build tooling/dependencies             | `build: configure vite`                      |
 
 **Rules:**
 
@@ -217,7 +218,7 @@ All work must be merged into `main` through a PR. **Do not push directly to `mai
 
 ### PR template (copy into the PR description)
 
-````markdown
+```markdown
 ## Summary
 
 [Briefly explain what this PR implements or changes.]
@@ -262,7 +263,7 @@ Closes #<issue-number>
 - [ ] Merge conflicts are resolved and required checks pass.
 - [ ] Team has been notified in the group chat before merging.
 - [ ] Any required reviews/approvals have been completed.
-````
+```
 
 ## 7. PR Reviews and Merging
 

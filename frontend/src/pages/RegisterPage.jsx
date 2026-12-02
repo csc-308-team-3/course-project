@@ -94,9 +94,17 @@ function RegisterPage() {
             required
           />
 
-          {error && <p className="form-error" role="alert">{error}</p>}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
 
-          <button type="submit" className="primary-button" disabled={isSubmitting}>
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? 'Creating account…' : 'Create Account'}
           </button>
         </form>
