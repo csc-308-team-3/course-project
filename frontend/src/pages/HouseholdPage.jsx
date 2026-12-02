@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
@@ -55,10 +55,10 @@ function formatWeekLabel(weekStart) {
   return `Week of ${startLabel} – ${endLabel}`;
 }
 
-function getWeekOptions() {
+function getWeekOptions(selectedWeek) {
   const currentWeekStart = getCurrentWeekStart();
 
-  return [-2, -1, 0, 1, 2].map((weekOffset) => {
+  const options = [-2, -1, 0, 1, 2].map((weekOffset) => {
     const weekStart = addDays(currentWeekStart, weekOffset * 7);
 
     return {
@@ -66,13 +66,27 @@ function getWeekOptions() {
       label: formatWeekLabel(weekStart),
     };
   });
+
+  // A newly created chore can be due outside the default range, so keep its
+  // week selectable after returning from the Add Chore page.
+  if (!options.some((option) => option.value === selectedWeek)) {
+    const [year, month, day] = selectedWeek.split('-').map(Number);
+    options.push({
+      value: selectedWeek,
+      label: formatWeekLabel(new Date(year, month - 1, day)),
+    });
+    options.sort((a, b) => a.value.localeCompare(b.value));
+  }
+
+  return options;
 }
 
 function HouseholdPage() {
-  const weekOptions = getWeekOptions();
-  const [selectedWeek, setSelectedWeek] = useState(() =>
-    formatDate(getCurrentWeekStart()),
+  const location = useLocation();
+  const [selectedWeek, setSelectedWeek] = useState(
+    () => location.state?.weekStart ?? formatDate(getCurrentWeekStart()),
   );
+  const weekOptions = getWeekOptions(selectedWeek);
   const [board, setBoard] = useState(null);
   const [boardError, setBoardError] = useState('');
   const [boardLoading, setBoardLoading] = useState(true);
@@ -340,6 +354,12 @@ function HouseholdPage() {
       <section className="app-card household-card">
         <Navbar />
 
+        {location.state?.choreCreated && (
+          <p className="chore-success" role="status">
+            Chore created successfully.
+          </p>
+        )}
+
         <section className="board-intro">
           <p className="eyebrow">HOUSEHOLD CHORE BOARD</p>
           <h1 className="board-title">{household.name}</h1>
@@ -477,9 +497,13 @@ function HouseholdPage() {
               )}
             </div>
 
-            <button type="button" className="small-primary-button">
+            <Link
+              to="/household/chores/new"
+              className="small-primary-button"
+              style={{ textDecoration: 'none' }}
+            >
               + Add chore
-            </button>
+            </Link>
           </div>
 
           {choreSwapRequestError && (
