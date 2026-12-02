@@ -3,6 +3,7 @@ jest.mock('../server/db', () => ({
 }));
 
 const { newDb, DataType } = require('pg-mem');
+const { randomUUID } = require('node:crypto');
 const { getPool } = require('../server/db');
 const {
   generateChoreRotations,
@@ -17,6 +18,12 @@ describe('chore rotation with an in-memory database', () => {
       args: [DataType.date, DataType.text],
       returns: DataType.text,
       implementation: (date) => new Date(date).toISOString().slice(0, 10),
+    });
+
+    database.public.registerFunction({
+      name: 'gen_random_uuid',
+      returns: DataType.uuid,
+      implementation: randomUUID,
     });
 
     const { Pool } = database.adapters.createPg();
@@ -57,6 +64,25 @@ describe('chore rotation with an in-memory database', () => {
         assignee_id uuid NOT NULL,
         due_date date NOT NULL,
         status text NOT NULL
+      )
+    `);
+
+    await pool.query(`
+      CREATE TABLE notification_preferences (
+        user_id uuid PRIMARY KEY,
+        assignment_enabled boolean NOT NULL DEFAULT true
+      )
+    `);
+
+    await pool.query(`
+      CREATE TABLE notifications (
+        id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id uuid NOT NULL,
+        chore_instance_id uuid NOT NULL,
+        type text NOT NULL,
+        message text NOT NULL,
+        sent_at timestamp with time zone NOT NULL DEFAULT now(),
+        UNIQUE (user_id, chore_instance_id, type)
       )
     `);
 
