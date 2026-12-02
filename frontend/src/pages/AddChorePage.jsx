@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
-import LogoutButton from '../components/LogoutButton';
+import { Navigate, useNavigate } from 'react-router-dom';
+import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
 import { createChore, getWeekStart } from '../services/chores';
@@ -131,25 +131,7 @@ function AddChorePage() {
   return (
     <main className="app-page">
       <section className="app-card add-chore-card">
-        <header className="household-nav">
-          <div className="household-brand">
-            <div className="brand-mark">⌂</div>
-            <strong>ChoreMate</strong>
-          </div>
-
-          <nav className="nav-actions" aria-label="Main navigation">
-            <Link className="nav-button" to="/household">
-              Household
-            </Link>
-            <Link className="nav-button" to="/awards">
-              Awards
-            </Link>
-            <Link className="nav-button" to="/profile">
-              Profile
-            </Link>
-            <LogoutButton />
-          </nav>
-        </header>
+        <Navbar />
 
         <p className="eyebrow">HOUSEHOLD CHORES</p>
         <h1 className="page-title">Add chore</h1>
