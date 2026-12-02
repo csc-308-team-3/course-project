@@ -4,7 +4,6 @@ import LogoutButton from '../components/LogoutButton';
 import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
 import { createChore, getWeekStart } from '../services/chores';
-import '../styles/add-chore.css';
 
 function validateForm(form, members) {
   const errors = [];
