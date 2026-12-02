@@ -130,6 +130,37 @@
   background: var(--mint);
 }
 
+.notification-preferences-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid var(--border-color, #d7e3df);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.notification-preferences-form h3 {
+  margin: 0;
+}
+
+.notification-toggle,
+.notification-minutes {
+  display: grid;
+  gap: 8px;
+  color: var(--text-primary, #173b3b);
+}
+
+.notification-toggle {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+.notification-minutes input {
+  max-width: 120px;
+  padding: 8px;
+}
+
 .awards-card {
   height: 100%;
 }

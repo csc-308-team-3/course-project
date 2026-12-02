@@ -9,7 +9,9 @@ jest.mock('../server/services/leaderboardService', () => ({
 }));
 
 const leaderboardService = require('../server/services/leaderboardService');
-const { getLeaderboard } = require('../server/controllers/leaderboardController');
+const {
+  getLeaderboard,
+} = require('../server/controllers/leaderboardController');
 
 const HOUSEHOLD_ID = '11111111-1111-1111-1111-111111111111';
 

@@ -1,5 +1,6 @@
 const { randomUUID } = require('node:crypto');
 const { getPool } = require('../db');
+const { createAssignmentNotification } = require('./notificationService');
 
 const validRecurrenceFrequencies = new Set([
   // only allow these values for recurrence_frequency
@@ -336,10 +337,12 @@ async function generateChoreRotations(userId, householdId, dateRange) {
         );
 
         if (instance) {
-          generatedAssignments.push({
+          const assignment = {
             ...instance,
             title: chore.title,
-          });
+          };
+          await createAssignmentNotification(client, assignment);
+          generatedAssignments.push(assignment);
         }
       }
     }
