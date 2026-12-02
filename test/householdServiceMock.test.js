@@ -48,10 +48,13 @@ describe('household service with mocked database calls', () => {
       members: [USER_ID],
     });
 
-    expect(query).toHaveBeenCalledWith('UPDATE users SET household_id = $1 WHERE id = $2', [
-      HOUSEHOLD_ID,
-      USER_ID,
-    ]);
+    expect(query).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /UPDATE users\s+SET household_id = \$1,\s+household_joined_at = CURRENT_TIMESTAMP\s+WHERE id = \$2/,
+      ),
+      [HOUSEHOLD_ID, USER_ID],
+    );
+
     expect(client.release).toHaveBeenCalledTimes(1);
   });
 
@@ -64,7 +67,9 @@ describe('household service with mocked database calls', () => {
     const client = createClient(query);
     getPool.mockReturnValue({ connect: jest.fn().mockResolvedValue(client) });
 
-    await expect(householdService.joinHousehold(USER_ID, 'A1B2C3D4E5')).rejects.toMatchObject({
+    await expect(
+      householdService.joinHousehold(USER_ID, 'A1B2C3D4E5'),
+    ).rejects.toMatchObject({
       status: 409,
       message: 'You already belong to a household.',
     });
@@ -83,14 +88,25 @@ describe('household service with mocked database calls', () => {
       .mockResolvedValueOnce({ rows: householdRows([USER_ID, MEMBER_ID]) })
       .mockResolvedValueOnce({ rows: [] });
     const successClient = createClient(successQuery);
-    getPool.mockReturnValue({ connect: jest.fn().mockResolvedValue(successClient) });
+    getPool.mockReturnValue({
+      connect: jest.fn().mockResolvedValue(successClient),
+    });
 
-    await expect(householdService.joinHousehold(MEMBER_ID, 'A1B2C3D4E5')).resolves.toEqual({
+    await expect(
+      householdService.joinHousehold(MEMBER_ID, 'A1B2C3D4E5'),
+    ).resolves.toEqual({
       id: HOUSEHOLD_ID,
       name: 'Roommates',
       inviteCode: 'A1B2C3D4E5',
       members: [USER_ID, MEMBER_ID],
     });
+
+    expect(successQuery).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /UPDATE users\s+SET household_id = \$1,\s+household_joined_at = CURRENT_TIMESTAMP\s+WHERE id = \$2/,
+      ),
+      [HOUSEHOLD_ID, MEMBER_ID],
+    );
 
     const missingQuery = jest
       .fn()
@@ -99,9 +115,13 @@ describe('household service with mocked database calls', () => {
       .mockResolvedValueOnce({ rows: [] })
       .mockResolvedValueOnce({ rows: [] });
     const missingClient = createClient(missingQuery);
-    getPool.mockReturnValue({ connect: jest.fn().mockResolvedValue(missingClient) });
+    getPool.mockReturnValue({
+      connect: jest.fn().mockResolvedValue(missingClient),
+    });
 
-    await expect(householdService.joinHousehold(MEMBER_ID, 'MISSING')).rejects.toMatchObject({
+    await expect(
+      householdService.joinHousehold(MEMBER_ID, 'MISSING'),
+    ).rejects.toMatchObject({
       status: 404,
       message: 'Wrong invite code.',
     });
@@ -114,7 +134,9 @@ describe('household service with mocked database calls', () => {
       .mockResolvedValueOnce({ rows: householdRows() });
     getPool.mockReturnValue({ query });
 
-    await expect(householdService.getCurrentHousehold(USER_ID)).resolves.toEqual({
+    await expect(
+      householdService.getCurrentHousehold(USER_ID),
+    ).resolves.toEqual({
       id: HOUSEHOLD_ID,
       name: 'Roommates',
       inviteCode: 'A1B2C3D4E5',
@@ -134,10 +156,13 @@ describe('household service with mocked database calls', () => {
     const client = createClient(query);
     getPool.mockReturnValue({ connect: jest.fn().mockResolvedValue(client) });
 
-    await expect(householdService.leaveHousehold(USER_ID, HOUSEHOLD_ID)).resolves.toBeUndefined();
-    expect(query).not.toHaveBeenCalledWith('DELETE FROM households WHERE id = $1', [
-      HOUSEHOLD_ID,
-    ]);
+    await expect(
+      householdService.leaveHousehold(USER_ID, HOUSEHOLD_ID),
+    ).resolves.toBeUndefined();
+    expect(query).not.toHaveBeenCalledWith(
+      'DELETE FROM households WHERE id = $1',
+      [HOUSEHOLD_ID],
+    );
   });
 
   test('clears a leaver and deletes an empty household', async () => {
@@ -151,12 +176,17 @@ describe('household service with mocked database calls', () => {
       .mockResolvedValueOnce({ rows: [] })
       .mockResolvedValueOnce({ rows: [] });
     const leaveClient = createClient(leaveQuery);
-    getPool.mockReturnValue({ connect: jest.fn().mockResolvedValue(leaveClient) });
+    getPool.mockReturnValue({
+      connect: jest.fn().mockResolvedValue(leaveClient),
+    });
 
-    await expect(householdService.leaveHousehold(USER_ID, HOUSEHOLD_ID)).resolves.toBeUndefined();
-    expect(leaveQuery).toHaveBeenCalledWith('DELETE FROM households WHERE id = $1', [
-      HOUSEHOLD_ID,
-    ]);
+    await expect(
+      householdService.leaveHousehold(USER_ID, HOUSEHOLD_ID),
+    ).resolves.toBeUndefined();
+    expect(leaveQuery).toHaveBeenCalledWith(
+      'DELETE FROM households WHERE id = $1',
+      [HOUSEHOLD_ID],
+    );
   });
 
   test('rotates an invite code', async () => {
@@ -169,7 +199,9 @@ describe('household service with mocked database calls', () => {
       .mockResolvedValueOnce({ rows: householdRows() })
       .mockResolvedValueOnce({ rows: [] });
     const rotateClient = createClient(rotateQuery);
-    getPool.mockReturnValue({ connect: jest.fn().mockResolvedValue(rotateClient) });
+    getPool.mockReturnValue({
+      connect: jest.fn().mockResolvedValue(rotateClient),
+    });
 
     await expect(
       householdService.rotateInviteCode(USER_ID, HOUSEHOLD_ID),

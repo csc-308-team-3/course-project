@@ -1,3 +1,5 @@
+const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+
 export function getWeekStart(dateString) {
   const date = new Date(`${dateString}T00:00:00Z`);
 
@@ -25,7 +27,7 @@ export function getToday() {
 
 export async function createChore(householdId, chore) {
   const response = await fetch(
-    `/api/households/${householdId}/chores`,
+    `${apiBaseUrl}/api/households/${householdId}/chores`,
     {
       method: 'POST',
       credentials: 'include',
@@ -37,9 +39,7 @@ export async function createChore(householdId, chore) {
   const data = await response.json();
 
   if (!response.ok) {
-    const details = Array.isArray(data.details)
-      ? data.details.join(' ')
-      : '';
+    const details = Array.isArray(data.details) ? data.details.join(' ') : '';
 
     throw new Error(
       [data.error || 'Unable to create chore.', details]

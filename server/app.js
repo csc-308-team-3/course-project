@@ -3,10 +3,16 @@ const cors = require('cors');
 const express = require('express');
 const session = require('express-session');
 const { checkDatabaseConnection, getPool } = require('./db');
+const announcementRoutes = require('./routes/announcementRoutes');
 const authRoutes = require('./routes/auth');
+const boardOfShameRoutes = require('./routes/boardOfShameRoutes');
+const leaderboardRoutes = require('./routes/leaderboardRoutes');
+const calendarRoutes = require('./routes/calendarRoutes');
+const choreSwapRequestRoutes = require('./routes/choreSwapRequestRoutes');
 const choreRotationRoutes = require('./routes/choreRotationRoutes');
 const householdRoutes = require('./routes/householdRoutes');
 const weeklyBoardRoutes = require('./routes/weeklyBoardRoutes');
+const profileRoutes = require('./routes/profileRoutes');
 const {
   attachAuthenticatedUser,
 } = require('./middleware/attachAuthenticatedUser');
@@ -53,10 +59,15 @@ function createApp() {
   );
 
   app.use('/auth', authRoutes);
+  app.use('/api/households', leaderboardRoutes);
   app.use(attachAuthenticatedUser);
+  app.use('/api/households', announcementRoutes);
   app.use('/api/households', choreRotationRoutes);
+  app.use('/api/households', choreSwapRequestRoutes);
   app.use('/api/households', householdRoutes);
   app.use('/api/households', weeklyBoardRoutes);
+  app.use('/api/households', calendarRoutes);
+  app.use('/api/households', boardOfShameRoutes);
 
   app.get('/health', async (request, response) => {
     try {
@@ -74,6 +85,8 @@ function createApp() {
       });
     }
   });
+
+  app.use('/api/profile', profileRoutes); //profile routes
 
   return app;
 }

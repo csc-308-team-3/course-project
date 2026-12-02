@@ -13,12 +13,11 @@ function handleError(response, error) {
 
 async function generateChoreRotations(request, response) {
   try {
-    const rotationResult =
-      await choreRotationService.generateChoreRotations(
-        request.user.id,
-        request.params.householdId,
-        request.body,
-      );
+    const rotationResult = await choreRotationService.generateChoreRotations(
+      request.user.id,
+      request.params.householdId,
+      request.body,
+    );
 
     return response.status(200).json(rotationResult);
   } catch (error) {

@@ -1,3 +1,9 @@
+/*
+ * Authentication page styles.
+ * Controls the login and registration card, password row,
+ * account links, divider, Google sign-in area, and related actions.
+ */
+
 .auth-card {
   max-width: 460px;
 }
@@ -44,10 +50,15 @@
   margin: 0;
 }
 
-.google-icon {
-  color: #4285f4;
-  font-weight: 900;
-  margin-right: 9px;
+.google-signin {
+  display: flex;
+  justify-content: center;
+  min-height: 40px;
+  width: 100%;
+}
+
+.google-signin > div {
+  width: 100%;
 }
 
 .create-account {
