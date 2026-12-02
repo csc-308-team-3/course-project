@@ -85,7 +85,9 @@ describe('profile service', () => {
       });
     getPool.mockReturnValue({ query });
 
-    await expect(updateProfile(USER_ID, { email: 'new@example.com' })).resolves.toMatchObject({
+    await expect(
+      updateProfile(USER_ID, { email: 'new@example.com' }),
+    ).resolves.toMatchObject({
       email: 'new@example.com',
     });
     expect(query.mock.calls[0][0]).toMatch(/SET email = \$1/);

@@ -3,6 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
+import {
+  getNotificationPreferences,
+  updateNotificationPreferences,
+} from '../services/notifications';
 import { getProfile, updateProfile } from '../services/profile';
 
 function getInitials(name = '') {
@@ -40,6 +44,11 @@ function ProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
+  const [notificationPreferences, setNotificationPreferences] = useState(null);
+  const [notificationError, setNotificationError] = useState('');
+  const [notificationSaving, setNotificationSaving] = useState(false);
+  const [showNotificationPreferences, setShowNotificationPreferences] =
+    useState(false);
 
   useEffect(() => {
     async function loadProfile() {
@@ -86,6 +95,42 @@ function ProfilePage() {
     });
     setError('');
     setIsEditing(false);
+  }
+
+  async function openNotificationPreferences() {
+    setNotificationError('');
+    setShowNotificationPreferences(true);
+
+    try {
+      const data = await getNotificationPreferences();
+      setNotificationPreferences(data.preferences);
+    } catch (loadError) {
+      setNotificationError(loadError.message);
+    }
+  }
+
+  function handleNotificationPreferenceChange(event) {
+    const { checked, name, value, type } = event.target;
+    setNotificationPreferences((current) => ({
+      ...current,
+      [name]: type === 'checkbox' ? checked : Number(value),
+    }));
+  }
+
+  async function saveNotificationPreferences(event) {
+    event.preventDefault();
+    setNotificationSaving(true);
+    setNotificationError('');
+
+    try {
+      const data = await updateNotificationPreferences(notificationPreferences);
+      setNotificationPreferences(data.preferences);
+      setShowNotificationPreferences(false);
+    } catch (saveError) {
+      setNotificationError(saveError.message);
+    } finally {
+      setNotificationSaving(false);
+    }
   }
 
   async function handleSave(event) {
@@ -270,8 +315,12 @@ function ProfilePage() {
               <h2>Preferences</h2>
 
               <div className="settings-list">
-                <button type="button" className="setting-row" disabled>
-                  Notification preferences <span>Coming soon</span>
+                <button
+                  type="button"
+                  className="setting-row"
+                  onClick={openNotificationPreferences}
+                >
+                  Notification preferences <span>›</span>
                 </button>
 
                 <button type="button" className="setting-row" disabled>
@@ -292,6 +341,76 @@ function ProfilePage() {
                   </button>
                 )}
               </div>
+
+              {showNotificationPreferences && (
+                <form
+                  className="notification-preferences-form"
+                  onSubmit={saveNotificationPreferences}
+                >
+                  <h3>Notification preferences</h3>
+
+                  {notificationError && (
+                    <p className="form-error">{notificationError}</p>
+                  )}
+
+                  {!notificationPreferences ? (
+                    <p>Loading preferences…</p>
+                  ) : (
+                    <>
+                      <label className="notification-toggle">
+                        <input
+                          checked={notificationPreferences.assignmentEnabled}
+                          name="assignmentEnabled"
+                          onChange={handleNotificationPreferenceChange}
+                          type="checkbox"
+                        />
+                        Notify me about new chore assignments
+                      </label>
+
+                      <label className="notification-toggle">
+                        <input
+                          checked={notificationPreferences.dueSoonEnabled}
+                          name="dueSoonEnabled"
+                          onChange={handleNotificationPreferenceChange}
+                          type="checkbox"
+                        />
+                        Notify me when a chore is due soon
+                      </label>
+
+                      <label className="notification-minutes">
+                        Remind me this many minutes before a chore is due
+                        <input
+                          disabled={!notificationPreferences.dueSoonEnabled}
+                          max="10080"
+                          min="1"
+                          name="dueSoonMinutes"
+                          onChange={handleNotificationPreferenceChange}
+                          type="number"
+                          value={notificationPreferences.dueSoonMinutes}
+                        />
+                      </label>
+
+                      <div className="form-actions">
+                        <button
+                          className="secondary-button"
+                          disabled={notificationSaving}
+                          onClick={() => setShowNotificationPreferences(false)}
+                          type="button"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          className="primary-button"
+                          disabled={notificationSaving}
+                          type="submit"
+                        >
+                          {notificationSaving ? 'Saving…' : 'Save preferences'}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </form>
+              )}
             </section>
           </div>
 
