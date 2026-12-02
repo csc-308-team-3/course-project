@@ -24,8 +24,12 @@
   text-align: center;
 }
 
-.no-household-content .eyebrow { margin-bottom: 10px; }
-.no-household-content .page-title { margin-bottom: 12px; }
+.no-household-content .eyebrow {
+  margin-bottom: 10px;
+}
+.no-household-content .page-title {
+  margin-bottom: 12px;
+}
 
 .no-household-content .page-subtitle {
   margin: 0 auto;
@@ -39,8 +43,12 @@
   text-align: left;
 }
 
-.invite-form label { font-weight: 700; }
-.invite-form input { width: 100%; }
+.invite-form label {
+  font-weight: 700;
+}
+.invite-form input {
+  width: 100%;
+}
 
 .invite-form .primary-button {
   margin-top: 8px;
@@ -73,8 +81,12 @@
   margin: 0;
 }
 
-.no-household-content .divider { margin: 30px 0; }
-.no-household-content .secondary-button { width: 100%; }
+.no-household-content .divider {
+  margin: 30px 0;
+}
+.no-household-content .secondary-button {
+  width: 100%;
+}
 
 @media (max-width: 760px) {
   .household-card,
@@ -89,35 +101,67 @@
     gap: 18px;
   }
 
-  .board-section .announcement-message { white-space: normal; }
+  .board-section .announcement-message {
+    white-space: normal;
+  }
 
-  .board-row { grid-template-columns: 1fr; }
-  .board-labels { display: none; }
+  .board-row {
+    grid-template-columns: 1fr;
+  }
+  .board-labels {
+    display: none;
+  }
 
   .board-row > div {
     border-bottom: 1px solid var(--border);
     border-right: 0;
   }
 
-  .board-row > :last-child { border-bottom: 0; }
-  .roommate-name { min-height: auto; }
+  .board-row > :last-child {
+    border-bottom: 0;
+  }
+  .roommate-name {
+    min-height: auto;
+  }
 
-  .profile-layout { grid-template-columns: 1fr; }
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 650px) {
-  .no-household-page { padding: 16px; }
-  .no-household-card { padding: 26px 22px 32px; }
-  .no-household-content { margin-top: 40px; }
+  .no-household-page {
+    padding: 16px;
+  }
+  .no-household-card {
+    padding: 26px 22px 32px;
+  }
+  .no-household-content {
+    margin-top: 40px;
+  }
 }
 
 @media (max-width: 600px) {
-  .chore-details-card { padding: 28px 22px; }
-  .chore-meta { grid-template-columns: 1fr; }
-  .status-select { width: 100%; }
-  .profile-hero { align-items: flex-start; }
-  .profile-detail { align-items: flex-start; flex-direction: column; gap: 4px; }
-  .profile-detail dd { text-align: left; }
+  .chore-details-card {
+    padding: 28px 22px;
+  }
+  .chore-meta {
+    grid-template-columns: 1fr;
+  }
+  .status-select {
+    width: 100%;
+  }
+  .profile-hero {
+    align-items: flex-start;
+  }
+  .profile-detail {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .profile-detail dd {
+    text-align: left;
+  }
 }
 
 .leave-household-button {

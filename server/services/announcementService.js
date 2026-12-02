@@ -18,10 +18,7 @@ async function requireHouseholdMember(userId, householdId) {
   );
 
   if (!result.rows[0]) {
-    throw new AnnouncementServiceError(
-      401,
-      'Authentication is required.',
-    );
+    throw new AnnouncementServiceError(401, 'Authentication is required.');
   }
 
   if (result.rows[0].household_id !== householdId) {

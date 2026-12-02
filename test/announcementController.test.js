@@ -47,9 +47,7 @@ describe('weekly announcement controller', () => {
       message: 'Remember to take out the trash!',
     };
 
-    announcementService.getWeeklyAnnouncement.mockResolvedValue(
-      announcement,
-    );
+    announcementService.getWeeklyAnnouncement.mockResolvedValue(announcement);
 
     const request = {
       user: { id: userId },
@@ -80,9 +78,7 @@ describe('weekly announcement controller', () => {
       message: 'Remember to take out the trash!',
     };
 
-    announcementService.saveWeeklyAnnouncement.mockResolvedValue(
-      announcement,
-    );
+    announcementService.saveWeeklyAnnouncement.mockResolvedValue(announcement);
 
     const request = {
       user: { id: userId },

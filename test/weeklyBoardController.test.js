@@ -48,10 +48,11 @@ describe('getWeeklyBoard', () => {
 
     await getWeeklyBoard(request, response);
 
-    expect(query).toHaveBeenCalledWith(
-      expect.stringContaining('SELECT'),
-      [householdId, '2026-10-12', '2026-10-19'],
-    );
+    expect(query).toHaveBeenCalledWith(expect.stringContaining('SELECT'), [
+      householdId,
+      '2026-10-12',
+      '2026-10-19',
+    ]);
 
     expect(response.status).toHaveBeenCalledWith(200);
     expect(response.json).toHaveBeenCalledWith({

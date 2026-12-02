@@ -101,7 +101,7 @@ describe('buildWeeklyBoard', () => {
     ];
 
     expect(() => buildWeeklyBoard('2026-10-12', chores)).toThrow(
-      'Invalid chore status: late'
+      'Invalid chore status: late',
     );
   });
 });

@@ -20,9 +20,7 @@ describe('weekly announcement validation', () => {
   });
 
   test('rejects a date that is not a Monday', () => {
-    expect(validateWeekStart('2026-11-03')).toBe(
-      'weekStart must be a Monday.',
-    );
+    expect(validateWeekStart('2026-11-03')).toBe('weekStart must be a Monday.');
   });
 
   test('rejects a date that does not exist', () => {

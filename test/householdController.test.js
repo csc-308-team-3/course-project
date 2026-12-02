@@ -75,7 +75,11 @@ describe('household controller with mocked service calls', () => {
     const response = createResponse();
     const next = jest.fn();
 
-    requireValidHouseholdId({ params: { householdId: 'not-a-uuid' } }, response, next);
+    requireValidHouseholdId(
+      { params: { householdId: 'not-a-uuid' } },
+      response,
+      next,
+    );
 
     expect(response.status).toHaveBeenCalledWith(400);
     expect(response.json).toHaveBeenCalledWith({
@@ -87,7 +91,10 @@ describe('household controller with mocked service calls', () => {
   test('validates a household name before creating a household', async () => {
     const response = createResponse();
 
-    await createHousehold(authenticatedRequest({ body: { name: '   ' } }), response);
+    await createHousehold(
+      authenticatedRequest({ body: { name: '   ' } }),
+      response,
+    );
 
     expect(householdService.createHousehold).not.toHaveBeenCalled();
     expect(response.status).toHaveBeenCalledWith(400);
@@ -101,7 +108,10 @@ describe('household controller with mocked service calls', () => {
     const response = createResponse();
     householdService.createHousehold.mockResolvedValue(household);
 
-    await createHousehold(authenticatedRequest({ body: { name: ' Roommates ' } }), response);
+    await createHousehold(
+      authenticatedRequest({ body: { name: ' Roommates ' } }),
+      response,
+    );
 
     expect(householdService.createHousehold).toHaveBeenCalledWith(USER_ID, {
       name: 'Roommates',
@@ -121,7 +131,10 @@ describe('household controller with mocked service calls', () => {
       response,
     );
 
-    expect(householdService.joinHousehold).toHaveBeenCalledWith(USER_ID, 'MISSING');
+    expect(householdService.joinHousehold).toHaveBeenCalledWith(
+      USER_ID,
+      'MISSING',
+    );
     expect(response.status).toHaveBeenCalledWith(404);
     expect(response.json).toHaveBeenCalledWith({ error: 'Wrong invite code.' });
   });
@@ -156,7 +169,10 @@ describe('household controller with mocked service calls', () => {
       response,
     );
 
-    expect(householdService.leaveHousehold).toHaveBeenCalledWith(USER_ID, HOUSEHOLD_ID);
+    expect(householdService.leaveHousehold).toHaveBeenCalledWith(
+      USER_ID,
+      HOUSEHOLD_ID,
+    );
     expect(response.status).toHaveBeenCalledWith(204);
     expect(response.send).toHaveBeenCalledWith();
   });
@@ -175,7 +191,10 @@ describe('household controller with mocked service calls', () => {
       response,
     );
 
-    expect(householdService.rotateInviteCode).toHaveBeenCalledWith(USER_ID, HOUSEHOLD_ID);
+    expect(householdService.rotateInviteCode).toHaveBeenCalledWith(
+      USER_ID,
+      HOUSEHOLD_ID,
+    );
     expect(response.status).toHaveBeenCalledWith(409);
     expect(response.json).toHaveBeenCalledWith({
       error: 'You already belong to a household.',
