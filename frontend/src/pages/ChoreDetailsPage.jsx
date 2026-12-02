@@ -10,20 +10,20 @@ function ChoreDetailsPage() {
 
   if (!chore) {
     return (
-        <main className="app-page">
+      <main className="app-page">
         <section className="app-card chore-details-card not-found-card">
-            <p className="eyebrow">CHORE DETAILS</p>
-            <h1 className="page-title">Chore not found</h1>
-            <p className="page-subtitle">
+          <p className="eyebrow">CHORE DETAILS</p>
+          <h1 className="page-title">Chore not found</h1>
+          <p className="page-subtitle">
             This chore may have been deleted or the link may be incorrect.
-            </p>
+          </p>
 
-            <Link className="back-button" to="/household">
+          <Link className="back-button" to="/household">
             <span aria-hidden="true">←</span>
             Back to household
-            </Link>
+          </Link>
         </section>
-        </main>
+      </main>
     );
   }
 
@@ -41,8 +41,8 @@ function ChoreDetailsPage() {
 
       <section className="app-card chore-details-card">
         <Link className="back-button" to="/household">
-            <span aria-hidden="true">←</span>
-            Back to household
+          <span aria-hidden="true">←</span>
+          Back to household
         </Link>
 
         <p className="eyebrow">CHORE DETAILS</p>
@@ -67,24 +67,24 @@ function ChoreDetailsPage() {
         </section>
 
         <div className="status-field">
-        <label htmlFor="status">Status</label>
+          <label htmlFor="status">Status</label>
 
-        <div className="week-picker">
+          <div className="week-picker">
             <select
-            id="status"
-            className="week-selector status-select"
-            value={chore.status}
-            onChange={handleStatusChange}
+              id="status"
+              className="week-selector status-select"
+              value={chore.status}
+              onChange={handleStatusChange}
             >
-            <option value="todo">To Do</option>
-            <option value="due">Due Today</option>
-            <option value="complete">Complete</option>
+              <option value="todo">To Do</option>
+              <option value="due">Due Today</option>
+              <option value="complete">Complete</option>
             </select>
 
             <span className="dropdown-arrow" aria-hidden="true">
-            ▼
+              ▼
             </span>
-        </div>
+          </div>
         </div>
       </section>
     </main>

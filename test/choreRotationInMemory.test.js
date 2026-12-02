@@ -81,25 +81,15 @@ describe('chore rotation with an in-memory database', () => {
         recurrence_start_date
       )
       VALUES ($1, $2, $3, $4, $5)`,
-      [
-        choreId,
-        householdId,
-        'Wash dishes',
-        'weekly',
-        '2026-10-12',
-      ],
+      [choreId, householdId, 'Wash dishes', 'weekly', '2026-10-12'],
     );
 
     getPool.mockReturnValue(pool);
 
-    const firstResult = await generateChoreRotations(
-      chrisId,
-      householdId,
-      {
-        startDate: '2026-10-12',
-        endDate: '2026-10-26',
-      },
-    );
+    const firstResult = await generateChoreRotations(chrisId, householdId, {
+      startDate: '2026-10-12',
+      endDate: '2026-10-26',
+    });
 
     expect(firstResult.generatedCount).toBe(3);
     expect(firstResult.skippedChores).toEqual([]);
@@ -118,14 +108,10 @@ describe('chore rotation with an in-memory database', () => {
       { assigneeId: chrisId, dueDate: '2026-10-26' },
     ]);
 
-    const secondResult = await generateChoreRotations(
-      chrisId,
-      householdId,
-      {
-        startDate: '2026-10-12',
-        endDate: '2026-10-26',
-      },
-    );
+    const secondResult = await generateChoreRotations(chrisId, householdId, {
+      startDate: '2026-10-12',
+      endDate: '2026-10-26',
+    });
 
     expect(secondResult.generatedCount).toBe(0);
 
