@@ -20,6 +20,7 @@ vi.mock('../context/HouseholdContext', () => ({
 
 const USER_ID = '11111111-1111-1111-1111-111111111111';
 const HOUSEHOLD_ID = '22222222-2222-2222-2222-222222222222';
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
 let fetchMock;
 
@@ -114,7 +115,7 @@ test('submits a one-time chore and navigates to its week', async () => {
 
   const [url, options] = fetchMock.mock.calls[0];
 
-  expect(url).toBe(`/api/households/${HOUSEHOLD_ID}/chores`);
+  expect(url).toBe(`${API_BASE_URL}/api/households/${HOUSEHOLD_ID}/chores`);
   expect(options).toMatchObject({
     method: 'POST',
     credentials: 'include',
@@ -324,32 +325,46 @@ test('redirects users without a household', async () => {
 });
 
 test('returns to the real board and fetches the saved chore week', async () => {
-  fetchMock
-    .mockResolvedValueOnce(jsonResponse({ chore: { id: 'new-chore' } }, 201))
-    .mockResolvedValueOnce(
-      jsonResponse({
-        householdId: HOUSEHOLD_ID,
-        weekStart: '2026-10-26',
-        weekEnd: '2026-11-01',
-        roommates: [
-          {
-            id: USER_ID,
-            name: 'Alex',
-            chores: {
-              todo: [
-                {
-                  id: 'new-instance',
-                  title: 'Wash dishes',
-                  dueDate: '2026-10-28',
-                },
-              ],
-              due: [],
-              complete: [],
+  const savedWeekBoard = {
+    householdId: HOUSEHOLD_ID,
+    weekStart: '2026-10-26',
+    weekEnd: '2026-11-01',
+    roommates: [
+      {
+        id: USER_ID,
+        name: 'Alex',
+        chores: {
+          todo: [
+            {
+              id: 'new-instance',
+              title: 'Wash dishes',
+              dueDate: '2026-10-28',
             },
-          },
-        ],
-      }),
-    );
+          ],
+          due: [],
+          complete: [],
+        },
+      },
+    ],
+  };
+
+  // The household page also loads announcements and swap requests, so answer
+  // each request by URL instead of relying on call order.
+  fetchMock.mockImplementation(async (url, options = {}) => {
+    if (url.endsWith('/chores') && options.method === 'POST') {
+      return jsonResponse({ chore: { id: 'new-chore' } }, 201);
+    }
+    if (url.includes('/chore-board?')) {
+      return jsonResponse(savedWeekBoard);
+    }
+    if (url.includes('/announcements?')) {
+      return jsonResponse({ announcement: null });
+    }
+    if (url.includes('/chore-swap-requests')) {
+      return jsonResponse({ choreSwapRequests: [] });
+    }
+    return jsonResponse({ error: `Unexpected request: ${url}` }, 404);
+  });
 
   const user = userEvent.setup();
   renderPage(<HouseholdPage />);
@@ -363,7 +378,7 @@ test('returns to the real board and fetches the saved chore week', async () => {
 
   await waitFor(() => {
     expect(fetchMock).toHaveBeenCalledWith(
-      `/api/households/${HOUSEHOLD_ID}/chore-board?weekStart=2026-10-26`,
+      `${API_BASE_URL}/api/households/${HOUSEHOLD_ID}/chore-board?weekStart=2026-10-26`,
       { credentials: 'include' },
     );
   });
