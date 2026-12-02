@@ -28,6 +28,40 @@ describe('isOverdue', () => {
   });
 });
 
+describe('isOverdue edge cases', () => {
+  // The exact due moment is not late yet; one minute after it is.
+  test('becomes overdue only after the due time has passed', () => {
+    const dueNow = { ...base, due_date: '2026-11-04', due_time: '12:00:00' };
+    const dueMinuteAgo = { ...dueNow, due_time: '11:59:00' };
+
+    expect(isOverdue(dueNow, now)).toBe(false);
+    expect(isOverdue(dueMinuteAgo, now)).toBe(true);
+  });
+
+  // Both spellings of the finished status are treated as done.
+  test("treats the 'completed' status as finished", () => {
+    expect(isOverdue({ ...base, status: 'completed' }, now)).toBe(false);
+  });
+
+  // Statuses other than complete/completed still count as unfinished.
+  test('other statuses such as assigned are still overdue', () => {
+    expect(isOverdue({ ...base, status: 'assigned' }, now)).toBe(true);
+  });
+
+  // Times saved without seconds (HH:MM) are read the same way.
+  test('accepts due times without seconds', () => {
+    expect(isOverdue({ ...base, due_time: '09:00' }, now)).toBe(true);
+  });
+
+  // Due times are compared in UTC, so a late-evening UTC due time on the
+  // current day is not overdue yet.
+  test('compares due times in UTC', () => {
+    const laterToday = { ...base, due_date: '2026-11-04', due_time: '23:00' };
+
+    expect(isOverdue(laterToday, now)).toBe(false);
+  });
+});
+
 describe('findOverdueInstances', () => {
   // The list version keeps only the overdue rows and drops the rest.
   test('returns only the overdue instances', () => {
