@@ -1,30 +1,37 @@
 const { randomUUID } = require('node:crypto');
 const { getPool } = require('../db');
+const { createAssignmentNotification } = require('./notificationService');
 
-const validRecurrenceFrequencies = new Set([ // only allow these values for recurrence_frequency
+const validRecurrenceFrequencies = new Set([
+  // only allow these values for recurrence_frequency
   'daily',
   'weekly',
   'monthly',
 ]);
 
 class ChoreRotationServiceError extends Error {
-  constructor(status, message) { // custom error class for chore rotation service errors
+  constructor(status, message) {
+    // custom error class for chore rotation service errors
     super(message);
     this.name = 'ChoreRotationServiceError';
     this.status = status;
   }
 }
 
-function createDate(value) { // converts a valid date string to a JavaScript Date object
+function createDate(value) {
+  // converts a valid date string to a JavaScript Date object
   return new Date(`${value}T00:00:00.000Z`);
 }
 
-function formatDate(date) { // converts a JavaScript Date object to a valid date string 
+function formatDate(date) {
+  // converts a JavaScript Date object to a valid date string
   return date.toISOString().slice(0, 10);
 }
 
-function isValidDate(value) { // checks whether a value is a valid date string.
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) { // also checks for YYYY-MM-DD format
+function isValidDate(value) {
+  // checks whether a value is a valid date string.
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    // also checks for YYYY-MM-DD format
     return false;
   }
 
@@ -40,9 +47,9 @@ function addDays(date, days) {
   return result; // returns the new date
 }
 
-function addMonths(date, months) { 
+function addMonths(date, months) {
   const day = date.getUTCDate(); // stores the original day of the month
-  const result = new Date( 
+  const result = new Date(
     Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, 1), // creates new month with day set to 1
   );
   const lastDayOfMonth = new Date(
@@ -55,7 +62,8 @@ function addMonths(date, months) {
 
 function validateDateRange(startDate, endDate) {
   if (!isValidDate(startDate) || !isValidDate(endDate)) {
-    throw new ChoreRotationServiceError( // throws error if either start or end date is invalid
+    throw new ChoreRotationServiceError(
+      // throws error if either start or end date is invalid
       400,
       'startDate and endDate must use the YYYY-MM-DD format.',
     );
@@ -65,7 +73,8 @@ function validateDateRange(startDate, endDate) {
   const end = createDate(endDate);
 
   if (start > end) {
-    throw new ChoreRotationServiceError( // throws error if start date is after end date
+    throw new ChoreRotationServiceError(
+      // throws error if start date is after end date
       400,
       'startDate must be on or before endDate.',
     );
@@ -74,16 +83,23 @@ function validateDateRange(startDate, endDate) {
   return { start, end }; // return valid start and end dates
 }
 
-function getOccurrenceDates(frequency, recurrenceStartDate, startDate, endDate) {
+function getOccurrenceDates(
+  frequency,
+  recurrenceStartDate,
+  startDate,
+  endDate,
+) {
   if (!validRecurrenceFrequencies.has(frequency)) {
-    throw new ChoreRotationServiceError( // throws error if frequency is not valid
+    throw new ChoreRotationServiceError(
+      // throws error if frequency is not valid
       400,
       'Recurrence frequency must be daily, weekly, or monthly.',
     );
   }
 
   if (!isValidDate(recurrenceStartDate)) {
-    throw new ChoreRotationServiceError( // throws error if recurrence start date is not valid
+    throw new ChoreRotationServiceError(
+      // throws error if recurrence start date is not valid
       400,
       'A recurring chore needs a valid recurrence start date.',
     );
@@ -94,17 +110,20 @@ function getOccurrenceDates(frequency, recurrenceStartDate, startDate, endDate) 
   let occurrenceNumber = 0; // counter for the number of occurrences
   let dueDate = recurrenceStart; // initializes dueDate to the recurrence start date
 
-  while (dueDate <= endDate) { // loop until dueDate exceeds the end date
-    if (dueDate >= startDate) { // only add occurrences that fall within the specified date range
-      occurrences.push({ // add occurrence to the array
-        dueDate: formatDate(dueDate), 
+  while (dueDate <= endDate) {
+    // loop until dueDate exceeds the end date
+    if (dueDate >= startDate) {
+      // only add occurrences that fall within the specified date range
+      occurrences.push({
+        // add occurrence to the array
+        dueDate: formatDate(dueDate),
         occurrenceNumber,
       });
     }
 
     occurrenceNumber += 1; // increment that the chore has occurred one more time
 
-    if (frequency === 'daily') { 
+    if (frequency === 'daily') {
       // Calculate the next daily due date from the recurrence start date.
       dueDate = addDays(recurrenceStart, occurrenceNumber);
     } else if (frequency === 'weekly') {
@@ -318,10 +337,12 @@ async function generateChoreRotations(userId, householdId, dateRange) {
         );
 
         if (instance) {
-          generatedAssignments.push({
+          const assignment = {
             ...instance,
             title: chore.title,
-          });
+          };
+          await createAssignmentNotification(client, assignment);
+          generatedAssignments.push(assignment);
         }
       }
     }
@@ -334,7 +355,8 @@ async function generateChoreRotations(userId, householdId, dateRange) {
   });
 }
 
-module.exports = { // exports the functions and error class for use in other files
+module.exports = {
+  // exports the functions and error class for use in other files
   ChoreRotationServiceError,
   generateChoreRotations,
   getOccurrenceDates,

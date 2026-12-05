@@ -4,7 +4,6 @@ const {
 } = require('../server/services/choreRotationService');
 
 describe('getOccurrenceDates', () => {
-
   // getOccurrenceDates tests
 
   test('creates daily occurrences within the selected date range', () => {
@@ -22,7 +21,7 @@ describe('getOccurrenceDates', () => {
     ]);
   });
 
-    test('creates weekly occurrences and keeps the correct rotation number', () => {
+  test('creates weekly occurrences and keeps the correct rotation number', () => {
     expect(
       getOccurrenceDates(
         'weekly',
@@ -30,7 +29,8 @@ describe('getOccurrenceDates', () => {
         new Date('2026-10-12T00:00:00.000Z'),
         new Date('2026-10-25T00:00:00.000Z'),
       ),
-    ).toEqual([ // should output 2nd and 3rd occurences of the chore
+    ).toEqual([
+      // should output 2nd and 3rd occurences of the chore
       { dueDate: '2026-10-12', occurrenceNumber: 1 },
       { dueDate: '2026-10-19', occurrenceNumber: 2 },
     ]);
@@ -44,7 +44,8 @@ describe('getOccurrenceDates', () => {
         new Date('2026-01-31T00:00:00.000Z'),
         new Date('2026-03-31T00:00:00.000Z'),
       ),
-    ).toEqual([ // should output 3 occurrences of the chore, with February having only 28 days
+    ).toEqual([
+      // should output 3 occurrences of the chore, with February having only 28 days
       { dueDate: '2026-01-31', occurrenceNumber: 0 },
       { dueDate: '2026-02-28', occurrenceNumber: 1 },
       { dueDate: '2026-03-31', occurrenceNumber: 2 },
@@ -65,14 +66,14 @@ describe('getOccurrenceDates', () => {
   });
 
   test('rejects a date that does not really exist', () => {
-    expect(() =>
-      validateDateRange('2026-02-30', '2026-03-01'), // February 30th is not a valid date
+    expect(
+      () => validateDateRange('2026-02-30', '2026-03-01'), // February 30th is not a valid date
     ).toThrow('startDate and endDate must use the YYYY-MM-DD format.');
   });
 
   test('rejects a range where the start date is after the end date', () => {
-    expect(() =>
-      validateDateRange('2026-10-19', '2026-10-12'),
-    ).toThrow('startDate must be on or before endDate.');
+    expect(() => validateDateRange('2026-10-19', '2026-10-12')).toThrow(
+      'startDate must be on or before endDate.',
+    );
   });
 });

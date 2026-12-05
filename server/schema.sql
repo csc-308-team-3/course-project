@@ -67,8 +67,20 @@ CREATE TABLE notifications (
   is_read BOOLEAN NOT NULL DEFAULT FALSE
 );
 
+CREATE TABLE notification_preferences (
+  user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  assignment_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  due_soon_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  due_soon_minutes INTEGER NOT NULL DEFAULT 60
+    CHECK (due_soon_minutes BETWEEN 1 AND 10080),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX chore_instances_assignee_id_idx ON chore_instances(assignee_id);
 CREATE INDEX swap_requests_chore_instance_id_idx ON swap_requests(chore_instance_id);
 CREATE INDEX notifications_user_id_idx ON notifications(user_id);
+CREATE UNIQUE INDEX notifications_one_per_instance_type_idx
+  ON notifications(user_id, chore_instance_id, type)
+  WHERE chore_instance_id IS NOT NULL;
 
 COMMIT;
