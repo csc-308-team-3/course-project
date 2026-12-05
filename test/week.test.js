@@ -11,13 +11,13 @@ describe('getWeeklyRange', () => {
 
   test('rejects a weekStart that is not a Monday', () => {
     expect(() => getWeeklyRange('2026-10-18')).toThrow(
-      'weekStart must be a Monday.'
+      'weekStart must be a Monday.',
     );
   });
 
   test('rejects an invalid calendar date', () => {
     expect(() => getWeeklyRange('2026-02-30')).toThrow(
-      'weekStart must use the YYYY-MM-DD format.'
+      'weekStart must use the YYYY-MM-DD format.',
     );
   });
 });

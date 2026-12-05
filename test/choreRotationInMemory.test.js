@@ -3,6 +3,7 @@ jest.mock('../server/db', () => ({
 }));
 
 const { newDb, DataType } = require('pg-mem');
+const { randomUUID } = require('node:crypto');
 const { getPool } = require('../server/db');
 const {
   generateChoreRotations,
@@ -17,6 +18,12 @@ describe('chore rotation with an in-memory database', () => {
       args: [DataType.date, DataType.text],
       returns: DataType.text,
       implementation: (date) => new Date(date).toISOString().slice(0, 10),
+    });
+
+    database.public.registerFunction({
+      name: 'gen_random_uuid',
+      returns: DataType.uuid,
+      implementation: randomUUID,
     });
 
     const { Pool } = database.adapters.createPg();
@@ -60,6 +67,25 @@ describe('chore rotation with an in-memory database', () => {
       )
     `);
 
+    await pool.query(`
+      CREATE TABLE notification_preferences (
+        user_id uuid PRIMARY KEY,
+        assignment_enabled boolean NOT NULL DEFAULT true
+      )
+    `);
+
+    await pool.query(`
+      CREATE TABLE notifications (
+        id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id uuid NOT NULL,
+        chore_instance_id uuid NOT NULL,
+        type text NOT NULL,
+        message text NOT NULL,
+        sent_at timestamp with time zone NOT NULL DEFAULT now(),
+        UNIQUE (user_id, chore_instance_id, type)
+      )
+    `);
+
     const householdId = '11111111-1111-1111-1111-111111111111';
     const chrisId = '22222222-2222-2222-2222-222222222222';
     const garyId = '33333333-3333-3333-3333-333333333333';
@@ -81,25 +107,15 @@ describe('chore rotation with an in-memory database', () => {
         recurrence_start_date
       )
       VALUES ($1, $2, $3, $4, $5)`,
-      [
-        choreId,
-        householdId,
-        'Wash dishes',
-        'weekly',
-        '2026-10-12',
-      ],
+      [choreId, householdId, 'Wash dishes', 'weekly', '2026-10-12'],
     );
 
     getPool.mockReturnValue(pool);
 
-    const firstResult = await generateChoreRotations(
-      chrisId,
-      householdId,
-      {
-        startDate: '2026-10-12',
-        endDate: '2026-10-26',
-      },
-    );
+    const firstResult = await generateChoreRotations(chrisId, householdId, {
+      startDate: '2026-10-12',
+      endDate: '2026-10-26',
+    });
 
     expect(firstResult.generatedCount).toBe(3);
     expect(firstResult.skippedChores).toEqual([]);
@@ -118,14 +134,10 @@ describe('chore rotation with an in-memory database', () => {
       { assigneeId: chrisId, dueDate: '2026-10-26' },
     ]);
 
-    const secondResult = await generateChoreRotations(
-      chrisId,
-      householdId,
-      {
-        startDate: '2026-10-12',
-        endDate: '2026-10-26',
-      },
-    );
+    const secondResult = await generateChoreRotations(chrisId, householdId, {
+      startDate: '2026-10-12',
+      endDate: '2026-10-26',
+    });
 
     expect(secondResult.generatedCount).toBe(0);
 

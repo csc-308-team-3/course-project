@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
+import {
+  cancelChoreSwapRequest,
+  getIncomingChoreSwapRequests,
+  getOutgoingChoreSwapRequests,
+  respondToChoreSwapRequest,
+} from '../services/choreSwapRequests';
+
+const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
 function formatDate(date) {
   const year = date.getFullYear();
@@ -66,8 +76,27 @@ function HouseholdPage() {
   const [board, setBoard] = useState(null);
   const [boardError, setBoardError] = useState('');
   const [boardLoading, setBoardLoading] = useState(true);
+  const [boardVersion, setBoardVersion] = useState(0);
+  const [incomingChoreSwapRequests, setIncomingChoreSwapRequests] = useState(
+    [],
+  );
+  const [outgoingChoreSwapRequests, setOutgoingChoreSwapRequests] = useState(
+    [],
+  );
+  const [choreSwapRequestError, setChoreSwapRequestError] = useState('');
+  const [choreSwapRequestVersion, setChoreSwapRequestVersion] = useState(0);
   const { household } = useHousehold();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [copyMessage, setCopyMessage] = useState('');
+  const [announcement, setAnnouncement] = useState(null);
+  const [announcementDraft, setAnnouncementDraft] = useState('');
+  const [announcementError, setAnnouncementError] = useState('');
+  const [announcementLoading, setAnnouncementLoading] = useState(true);
+  const [announcementSaving, setAnnouncementSaving] = useState(false);
+  const [isEditingAnnouncement, setIsEditingAnnouncement] = useState(false);
+  const [isClearAnnouncementDialogOpen, setIsClearAnnouncementDialogOpen] =
+    useState(false);
 
   useEffect(() => {
     async function loadBoard() {
@@ -76,7 +105,7 @@ function HouseholdPage() {
 
       try {
         const response = await fetch(
-          `/api/households/${household.id}/chore-board?weekStart=${selectedWeek}`,
+          `${apiBaseUrl}/api/households/${household.id}/chore-board?weekStart=${selectedWeek}`,
           { credentials: 'include' },
         );
         const data = await response.json();
@@ -95,6 +124,55 @@ function HouseholdPage() {
     }
 
     loadBoard();
+  }, [household.id, selectedWeek, boardVersion]);
+
+  useEffect(() => {
+    async function loadChoreSwapRequests() {
+      try {
+        const [incoming, outgoing] = await Promise.all([
+          getIncomingChoreSwapRequests(household.id),
+          getOutgoingChoreSwapRequests(household.id),
+        ]);
+        setIncomingChoreSwapRequests(incoming.choreSwapRequests);
+        setOutgoingChoreSwapRequests(outgoing.choreSwapRequests);
+      } catch (error) {
+        setChoreSwapRequestError(error.message);
+      }
+    }
+
+    loadChoreSwapRequests();
+  }, [household.id, choreSwapRequestVersion]);
+
+  useEffect(() => {
+    async function loadAnnouncement() {
+      setAnnouncementLoading(true);
+      setAnnouncementError('');
+
+      try {
+        const response = await fetch(
+          `${apiBaseUrl}/api/households/${household.id}/announcements?weekStart=${selectedWeek}`,
+          { credentials: 'include' },
+        );
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || 'Unable to load the weekly announcement.',
+          );
+        }
+
+        setAnnouncement(data.announcement);
+        setAnnouncementDraft(data.announcement?.message ?? '');
+        setIsEditingAnnouncement(false);
+      } catch (error) {
+        setAnnouncement(null);
+        setAnnouncementError(error.message);
+      } finally {
+        setAnnouncementLoading(false);
+      }
+    }
+
+    loadAnnouncement();
   }, [household.id, selectedWeek]);
 
   async function handleCopyCode() {
@@ -108,6 +186,107 @@ function HouseholdPage() {
     window.setTimeout(() => setCopyMessage(''), 2000);
   }
 
+  function startEditingAnnouncement() {
+    setAnnouncementDraft(announcement?.message ?? '');
+    setAnnouncementError('');
+    setIsEditingAnnouncement(true);
+  }
+
+  function cancelEditingAnnouncement() {
+    setAnnouncementDraft(announcement?.message ?? '');
+    setAnnouncementError('');
+    setIsEditingAnnouncement(false);
+  }
+
+  function openClearAnnouncementDialog() {
+    setAnnouncementError('');
+    setIsClearAnnouncementDialogOpen(true);
+  }
+
+  function closeClearAnnouncementDialog() {
+    setIsClearAnnouncementDialogOpen(false);
+  }
+
+  async function clearAnnouncement() {
+    setAnnouncementSaving(true);
+    setAnnouncementError('');
+
+    try {
+      const response = await fetch(
+        `/api/households/${household.id}/announcements?weekStart=${selectedWeek}`,
+        {
+          method: 'DELETE',
+          credentials: 'include',
+        },
+      );
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Unable to clear the announcement.');
+      }
+
+      setAnnouncement(null);
+      setAnnouncementDraft('');
+      setIsEditingAnnouncement(false);
+      setIsClearAnnouncementDialogOpen(false);
+    } catch (error) {
+      setAnnouncementError(error.message);
+    } finally {
+      setAnnouncementSaving(false);
+    }
+  }
+
+  async function saveAnnouncement(event) {
+    event.preventDefault();
+
+    const message = announcementDraft.trim();
+    const isDeletingAnnouncement = !message;
+
+    setAnnouncementSaving(true);
+    setAnnouncementError('');
+
+    try {
+      const response = await fetch(
+        isDeletingAnnouncement
+          ? `${apiBaseUrl}/api/households/${household.id}/announcements?weekStart=${selectedWeek}`
+          : `${apiBaseUrl}/api/households/${household.id}/announcements`,
+        {
+          method: isDeletingAnnouncement ? 'DELETE' : 'PUT',
+          credentials: 'include',
+          headers: isDeletingAnnouncement
+            ? undefined
+            : { 'Content-Type': 'application/json' },
+          body: isDeletingAnnouncement
+            ? undefined
+            : JSON.stringify({
+                weekStart: selectedWeek,
+                message,
+              }),
+        },
+      );
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Unable to save the announcement.');
+      }
+
+      if (isDeletingAnnouncement) {
+        setAnnouncement(null);
+        setAnnouncementDraft('');
+      } else {
+        const data = await response.json();
+        setAnnouncement(data.announcement);
+        setAnnouncementDraft(data.announcement.message);
+      }
+
+      setIsEditingAnnouncement(false);
+    } catch (error) {
+      setAnnouncementError(error.message);
+    } finally {
+      setAnnouncementSaving(false);
+    }
+  }
+
   function statusClass(status) {
     if (status === 'todo') return 'todo-task';
     if (status === 'due') return 'due-task';
@@ -118,6 +297,37 @@ function HouseholdPage() {
     return status === 'complete'
       ? `Completed ${chore.dueDate}`
       : `Due ${chore.dueDate}`;
+  }
+
+  async function respondToRequest(requestId, action) {
+    setChoreSwapRequestError('');
+
+    try {
+      await respondToChoreSwapRequest(household.id, requestId, action);
+    } catch (error) {
+      setChoreSwapRequestError(error.message);
+    } finally {
+      setChoreSwapRequestVersion((version) => version + 1);
+      setBoardVersion((version) => version + 1);
+    }
+  }
+
+  async function cancelRequest(requestId) {
+    setChoreSwapRequestError('');
+
+    try {
+      await cancelChoreSwapRequest(household.id, requestId);
+    } catch (error) {
+      setChoreSwapRequestError(error.message);
+    } finally {
+      setChoreSwapRequestVersion((version) => version + 1);
+    }
+  }
+
+  function outgoingRequestFor(choreId) {
+    return outgoingChoreSwapRequests.find(
+      (choreSwapRequest) => choreSwapRequest.instanceId === choreId,
+    );
   }
 
   return (
@@ -171,18 +381,153 @@ function HouseholdPage() {
 
         <section className="board-section">
           <div className="section-heading">
-            <div>
-              <p className="eyebrow">THIS WEEK'S ANNOUNCEMENT:</p>
-              <h2 className="announcement-message">
-                Please Chris Zielke fix the Wi-Fi!!!! We need it for the
-                presentation!
-              </h2>
+            <div className="announcement-content">
+              <div className="announcement-heading">
+                <p className="eyebrow">THIS WEEK&apos;S ANNOUNCEMENT:</p>
+
+                {!announcementLoading &&
+                  !isEditingAnnouncement &&
+                  announcement && (
+                    <button
+                      type="button"
+                      className="text-button announcement-edit-button"
+                      onClick={startEditingAnnouncement}
+                    >
+                      {announcement ? 'Edit announcement' : 'Add announcement'}
+                    </button>
+                  )}
+              </div>
+
+              {announcementLoading && (
+                <p className="announcement-message">Loading announcement...</p>
+              )}
+
+              {!announcementLoading && !isEditingAnnouncement && (
+                <>
+                  {announcement ? (
+                    <h2 className="announcement-message">
+                      {announcement.message}
+                    </h2>
+                  ) : (
+                    <div className="announcement-empty-space">
+                      <button
+                        type="button"
+                        className="small-primary-button announcement-add-button"
+                        onClick={startEditingAnnouncement}
+                      >
+                        + Add announcement
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {!announcementLoading && isEditingAnnouncement && (
+                <form className="announcement-form" onSubmit={saveAnnouncement}>
+                  <input
+                    className="announcement-input"
+                    type="text"
+                    value={announcementDraft}
+                    onChange={(event) =>
+                      setAnnouncementDraft(event.target.value)
+                    }
+                    placeholder="Write this week's announcement..."
+                    maxLength="75"
+                    aria-label="Weekly announcement"
+                    style={{ marginBottom: 0 }}
+                  />
+
+                  <div
+                    className="announcement-form-actions"
+                    style={{ display: 'flex', gap: '20px', marginTop: '10px' }}
+                  >
+                    <button
+                      type="submit"
+                      className="text-button"
+                      disabled={announcementSaving}
+                    >
+                      {announcementSaving ? 'Saving...' : 'Save'}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={cancelEditingAnnouncement}
+                      disabled={announcementSaving}
+                    >
+                      Cancel
+                    </button>
+
+                    {announcement && (
+                      <button
+                        type="button"
+                        className="text-button announcement-clear-button"
+                        onClick={openClearAnnouncementDialog}
+                        disabled={announcementSaving}
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                </form>
+              )}
+
+              {announcementError && (
+                <p className="announcement-error">{announcementError}</p>
+              )}
             </div>
 
             <button type="button" className="small-primary-button">
               + Add chore
             </button>
           </div>
+
+          {choreSwapRequestError && (
+            <p className="form-error">{choreSwapRequestError}</p>
+          )}
+
+          {incomingChoreSwapRequests.length > 0 && (
+            <section className="incoming-chore-swap-requests">
+              <p className="eyebrow">CHORE SWAP REQUESTS</p>
+
+              {incomingChoreSwapRequests.map((choreSwapRequest) => (
+                <article
+                  className="incoming-chore-swap-request"
+                  key={choreSwapRequest.id}
+                >
+                  <div>
+                    <p>
+                      <strong>{choreSwapRequest.requesterName}</strong> wants to
+                      swap a chore with you
+                    </p>
+                    <h3>{choreSwapRequest.choreTitle}</h3>
+                    <p>Due {choreSwapRequest.dueDate}</p>
+                  </div>
+
+                  <div className="chore-swap-response-actions">
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() =>
+                        respondToRequest(choreSwapRequest.id, 'decline')
+                      }
+                    >
+                      Deny
+                    </button>
+                    <button
+                      type="button"
+                      className="small-primary-button"
+                      onClick={() =>
+                        respondToRequest(choreSwapRequest.id, 'accept')
+                      }
+                    >
+                      Accept
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </section>
+          )}
 
           <div className="chore-board">
             <div className="board-row board-labels">
@@ -224,6 +569,40 @@ function HouseholdPage() {
                         <div>
                           <h3>{chore.title}</h3>
                           <p>{statusMessage(chore, status)}</p>
+
+                          {roommate.id === user?.id &&
+                            status !== 'complete' &&
+                            (outgoingRequestFor(chore.id) ? (
+                              <>
+                                <p className="task-card-pending">
+                                  Request pending
+                                </p>
+                                <button
+                                  type="button"
+                                  className="task-card-action"
+                                  onClick={() =>
+                                    cancelRequest(
+                                      outgoingRequestFor(chore.id).id,
+                                    )
+                                  }
+                                >
+                                  Cancel request
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                className="task-card-action"
+                                onClick={() =>
+                                  navigate(
+                                    `/household/chore-swap-requests/${chore.id}`,
+                                    { state: { chore } },
+                                  )
+                                }
+                              >
+                                Swap chore
+                              </button>
+                            ))}
                         </div>
                       </div>
                     ))}
@@ -234,6 +613,47 @@ function HouseholdPage() {
           </div>
         </section>
       </section>
+
+      {isClearAnnouncementDialogOpen && (
+        <div className="announcement-dialog-backdrop">
+          <section
+            className="announcement-clear-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="clear-announcement-title"
+          >
+            <h2 id="clear-announcement-title">Clear announcement?</h2>
+
+            <p>
+              Are you sure you want to remove this week&apos;s announcement?
+            </p>
+
+            {announcementError && (
+              <p className="announcement-error">{announcementError}</p>
+            )}
+
+            <div className="announcement-dialog-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={closeClearAnnouncementDialog}
+                disabled={announcementSaving}
+              >
+                Keep
+              </button>
+
+              <button
+                type="button"
+                className="small-primary-button announcement-confirm-clear-button"
+                onClick={clearAnnouncement}
+                disabled={announcementSaving}
+              >
+                {announcementSaving ? 'Clearing...' : 'Clear'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

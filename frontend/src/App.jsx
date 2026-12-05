@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ChoreProvider } from './context/ChoreContext';
 import { HouseholdProvider, useHousehold } from './context/HouseholdContext';
 import ChoreDetailsPage from './pages/ChoreDetailsPage';
+import ChoreSwapRequestPage from './pages/ChoreSwapRequestPage';
 import HouseholdPage from './pages/HouseholdPage';
 import CalendarPage from './pages/CalendarPage';
 import LoginPage from './pages/LoginPage';
@@ -12,8 +13,9 @@ import RegisterPage from './pages/RegisterPage';
 import AwardsPage from './pages/AwardsPage';
 import ChoreStatisticsPage from './pages/ChoreStatisticsPage';
 import ChoreHistoryPage from './pages/ChoreHistoryPage';
+import BoardOfShamePage from './pages/BoardOfShamePage';
 
-function HouseholdRoute() {
+function HouseholdRoute({ children }) {
   const { user } = useAuth();
   const { hasHousehold, loading } = useHousehold();
 
@@ -22,7 +24,7 @@ function HouseholdRoute() {
   }
 
   return user?.householdId || hasHousehold ? (
-    <HouseholdPage />
+    (children ?? <HouseholdPage />)
   ) : (
     <Navigate to="/no-household" replace />
   );
@@ -91,6 +93,26 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <ChoreDetailsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/household/chore-swap-requests/:choreInstanceId"
+                element={
+                  <ProtectedRoute>
+                    <HouseholdRoute>
+                      <ChoreSwapRequestPage />
+                    </HouseholdRoute>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/board-of-shame"
+                element={
+                  <ProtectedRoute>
+                    <HouseholdRoute>
+                      <BoardOfShamePage />
+                    </HouseholdRoute>
                   </ProtectedRoute>
                 }
               />
