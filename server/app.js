@@ -17,6 +17,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const {
   attachAuthenticatedUser,
 } = require('./middleware/attachAuthenticatedUser');
+const choreHistoryRoutes = require('./routes/choreHistoryRoutes');
 
 function createApp() {
   const sessionSecret = process.env.SESSION_SECRET;
@@ -62,6 +63,7 @@ function createApp() {
   app.use('/auth', authRoutes);
   app.use('/api/households', leaderboardRoutes);
   app.use(attachAuthenticatedUser);
+  app.use('/api/households', choreHistoryRoutes);
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/households', announcementRoutes);
   app.use('/api/households', choreRotationRoutes);
