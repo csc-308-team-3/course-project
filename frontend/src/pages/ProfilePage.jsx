@@ -33,7 +33,7 @@ function formatMonthAndYear(dateValue) {
 function ProfilePage() {
   const navigate = useNavigate();
   const { setUser } = useAuth();
-  const { hasHousehold, leaveHousehold } = useHousehold();
+  const { hasHousehold, household, leaveHousehold } = useHousehold();
 
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState({
@@ -49,6 +49,13 @@ function ProfilePage() {
   const [notificationSaving, setNotificationSaving] = useState(false);
   const [showNotificationPreferences, setShowNotificationPreferences] =
     useState(false);
+
+  const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
+  const [isLeavingHousehold, setIsLeavingHousehold] = useState(false);
+  const [leaveHouseholdError, setLeaveHouseholdError] = useState('');
+
+  const isLastHouseholdMember =
+    !household?.members || household.members.length <= 1;
 
   useEffect(() => {
     async function loadProfile() {
@@ -162,25 +169,43 @@ function ProfilePage() {
     }
   }
 
-  function handleLeaveHousehold() {
-    const householdName = profile?.household?.name ?? 'this household';
+  function openLeaveHouseholdDialog() {
+    setLeaveHouseholdError('');
+    setIsLeaveDialogOpen(true);
+  }
 
-    const shouldLeave = window.confirm(
-      `Are you sure you want to leave ${householdName}?`,
-    );
+  function closeLeaveHouseholdDialog() {
+    if (!isLeavingHousehold) {
+      setIsLeaveDialogOpen(false);
+    }
+  }
 
-    if (shouldLeave) {
-      // This currently changes only frontend state.
-      // Do not present it as permanent until a backend leave-household endpoint exists.
-      leaveHousehold();
+  async function confirmLeaveHousehold() {
+    setIsLeavingHousehold(true);
+    setLeaveHouseholdError('');
+
+    try {
+      await leaveHousehold();
       navigate('/no-household');
+    } catch (leaveError) {
+      setLeaveHouseholdError(leaveError.message);
+    } finally {
+      setIsLeavingHousehold(false);
     }
   }
 
   if (isLoading) {
     return (
       <main className="app-page profile-page">
-        <p>Loading profile…</p>
+        <div className="bubble bubble-one" />
+        <div className="bubble bubble-two" />
+        <div className="sparkle sparkle-one">✦</div>
+        <div className="sparkle sparkle-two">✦</div>
+
+        <section className="app-card profile-card">
+          <Navbar />
+          <p className="page-subtitle">Loading profile…</p>
+        </section>
       </main>
     );
   }
@@ -323,6 +348,80 @@ function ProfilePage() {
                   Notification preferences <span>›</span>
                 </button>
 
+                {showNotificationPreferences && (
+                  <form
+                    className="notification-preferences-form"
+                    onSubmit={saveNotificationPreferences}
+                  >
+                    <h3>Notification preferences</h3>
+
+                    {notificationError && (
+                      <p className="form-error">{notificationError}</p>
+                    )}
+
+                    {!notificationPreferences ? (
+                      <p>Loading preferences…</p>
+                    ) : (
+                      <>
+                        <label className="notification-toggle">
+                          <input
+                            checked={notificationPreferences.assignmentEnabled}
+                            name="assignmentEnabled"
+                            onChange={handleNotificationPreferenceChange}
+                            type="checkbox"
+                          />
+                          Notify me about new chore assignments
+                        </label>
+
+                        <label className="notification-toggle">
+                          <input
+                            checked={notificationPreferences.dueSoonEnabled}
+                            name="dueSoonEnabled"
+                            onChange={handleNotificationPreferenceChange}
+                            type="checkbox"
+                          />
+                          Notify me when a chore is due soon
+                        </label>
+
+                        <label className="notification-minutes">
+                          Remind me this many minutes before a chore is due
+                          <input
+                            disabled={!notificationPreferences.dueSoonEnabled}
+                            max="10080"
+                            min="1"
+                            name="dueSoonMinutes"
+                            onChange={handleNotificationPreferenceChange}
+                            type="number"
+                            value={notificationPreferences.dueSoonMinutes}
+                          />
+                        </label>
+
+                        <div className="form-actions">
+                          <button
+                            className="secondary-button"
+                            disabled={notificationSaving}
+                            onClick={() =>
+                              setShowNotificationPreferences(false)
+                            }
+                            type="button"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            className="primary-button"
+                            disabled={notificationSaving}
+                            type="submit"
+                          >
+                            {notificationSaving
+                              ? 'Saving…'
+                              : 'Save preferences'}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </form>
+                )}
+
                 <button type="button" className="setting-row" disabled>
                   Change password <span>Coming soon</span>
                 </button>
@@ -335,82 +434,12 @@ function ProfilePage() {
                   <button
                     type="button"
                     className="setting-row leave-household-button"
-                    onClick={handleLeaveHousehold}
+                    onClick={openLeaveHouseholdDialog}
                   >
                     Leave household <span>›</span>
                   </button>
                 )}
               </div>
-
-              {showNotificationPreferences && (
-                <form
-                  className="notification-preferences-form"
-                  onSubmit={saveNotificationPreferences}
-                >
-                  <h3>Notification preferences</h3>
-
-                  {notificationError && (
-                    <p className="form-error">{notificationError}</p>
-                  )}
-
-                  {!notificationPreferences ? (
-                    <p>Loading preferences…</p>
-                  ) : (
-                    <>
-                      <label className="notification-toggle">
-                        <input
-                          checked={notificationPreferences.assignmentEnabled}
-                          name="assignmentEnabled"
-                          onChange={handleNotificationPreferenceChange}
-                          type="checkbox"
-                        />
-                        Notify me about new chore assignments
-                      </label>
-
-                      <label className="notification-toggle">
-                        <input
-                          checked={notificationPreferences.dueSoonEnabled}
-                          name="dueSoonEnabled"
-                          onChange={handleNotificationPreferenceChange}
-                          type="checkbox"
-                        />
-                        Notify me when a chore is due soon
-                      </label>
-
-                      <label className="notification-minutes">
-                        Remind me this many minutes before a chore is due
-                        <input
-                          disabled={!notificationPreferences.dueSoonEnabled}
-                          max="10080"
-                          min="1"
-                          name="dueSoonMinutes"
-                          onChange={handleNotificationPreferenceChange}
-                          type="number"
-                          value={notificationPreferences.dueSoonMinutes}
-                        />
-                      </label>
-
-                      <div className="form-actions">
-                        <button
-                          className="secondary-button"
-                          disabled={notificationSaving}
-                          onClick={() => setShowNotificationPreferences(false)}
-                          type="button"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          className="primary-button"
-                          disabled={notificationSaving}
-                          type="submit"
-                        >
-                          {notificationSaving ? 'Saving…' : 'Save preferences'}
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </form>
-              )}
             </section>
           </div>
 
@@ -428,6 +457,59 @@ function ProfilePage() {
           </aside>
         </div>
       </section>
+
+      {isLeaveDialogOpen && (
+        <div className="leave-household-dialog-backdrop">
+          <section
+            className="leave-household-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="leave-household-dialog-title"
+          >
+            <h2 id="leave-household-dialog-title">
+              {isLastHouseholdMember ? 'Delete household?' : 'Leave household?'}
+            </h2>
+
+            <p>
+              {isLastHouseholdMember
+                ? `You are the only member of ${household?.name ?? 'this household'}. Leaving will permanently delete the household and its shared data. This cannot be undone.`
+                : `You will lose access to ${household?.name ?? 'this household'}, but the household will remain available to its other members.`}
+            </p>
+
+            {leaveHouseholdError && (
+              <p className="form-error">{leaveHouseholdError}</p>
+            )}
+
+            <div className="leave-household-dialog-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={closeLeaveHouseholdDialog}
+                disabled={isLeavingHousehold}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className={
+                  isLastHouseholdMember
+                    ? 'small-primary-button leave-household-confirm-delete-button'
+                    : 'small-primary-button'
+                }
+                onClick={confirmLeaveHousehold}
+                disabled={isLeavingHousehold}
+              >
+                {isLeavingHousehold
+                  ? 'Leaving...'
+                  : isLastHouseholdMember
+                    ? 'Delete household'
+                    : 'Leave household'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

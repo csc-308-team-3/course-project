@@ -5,3 +5,4 @@
 - A missed chore stays on the board even if it is completed later; `completedAt` shows when.
 - `GET /api/households/:householdId/board-of-shame` returns the household's missed chores, newest first. Only members of that household can see it (401 if logged out, 403 otherwise).
 - Apply `server/migrations/missed-chores.sql` to create the table.
+- The frontend page lives at `/board-of-shame` (linked as **Shame** in the navbar). It shows a missed-chore count per roommate and each missed chore with whether it was later finished.
