@@ -47,7 +47,8 @@ function ProfilePage() {
   const [notificationPreferences, setNotificationPreferences] = useState(null);
   const [notificationError, setNotificationError] = useState('');
   const [notificationSaving, setNotificationSaving] = useState(false);
-  const [showNotificationPreferences, setShowNotificationPreferences] = useState(false);
+  const [showNotificationPreferences, setShowNotificationPreferences] =
+    useState(false);
 
   const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
   const [isLeavingHousehold, setIsLeavingHousehold] = useState(false);
@@ -194,20 +195,20 @@ function ProfilePage() {
   }
 
   if (isLoading) {
-  return (
-    <main className="app-page profile-page">
-      <div className="bubble bubble-one" />
-      <div className="bubble bubble-two" />
-      <div className="sparkle sparkle-one">✦</div>
-      <div className="sparkle sparkle-two">✦</div>
+    return (
+      <main className="app-page profile-page">
+        <div className="bubble bubble-one" />
+        <div className="bubble bubble-two" />
+        <div className="sparkle sparkle-one">✦</div>
+        <div className="sparkle sparkle-two">✦</div>
 
-      <section className="app-card profile-card">
-        <Navbar />
-        <p className="page-subtitle">Loading profile…</p>
-      </section>
-    </main>
-  );
-}
+        <section className="app-card profile-card">
+          <Navbar />
+          <p className="page-subtitle">Loading profile…</p>
+        </section>
+      </main>
+    );
+  }
 
   if (!profile) {
     return (
@@ -399,7 +400,9 @@ function ProfilePage() {
                           <button
                             className="secondary-button"
                             disabled={notificationSaving}
-                            onClick={() => setShowNotificationPreferences(false)}
+                            onClick={() =>
+                              setShowNotificationPreferences(false)
+                            }
                             type="button"
                           >
                             Cancel
@@ -409,7 +412,9 @@ function ProfilePage() {
                             disabled={notificationSaving}
                             type="submit"
                           >
-                            {notificationSaving ? 'Saving…' : 'Save preferences'}
+                            {notificationSaving
+                              ? 'Saving…'
+                              : 'Save preferences'}
                           </button>
                         </div>
                       </>
