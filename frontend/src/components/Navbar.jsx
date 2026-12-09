@@ -40,6 +40,12 @@ function Navbar() {
         </NavLink>
         <NavLink
           className={({ isActive }) => navButtonClass(isActive)}
+          to="/board-of-shame"
+        >
+          Shame
+        </NavLink>
+        <NavLink
+          className={({ isActive }) => navButtonClass(isActive)}
           to="/profile"
         >
           Profile

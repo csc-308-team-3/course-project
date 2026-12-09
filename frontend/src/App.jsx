@@ -12,6 +12,7 @@ import ProfilePage from './pages/ProfilePage';
 import RegisterPage from './pages/RegisterPage';
 import AwardsPage from './pages/AwardsPage';
 import AddChorePage from './pages/AddChorePage';
+import BoardOfShamePage from './pages/BoardOfShamePage';
 
 function HouseholdRoute({ children }) {
   const { user } = useAuth();
@@ -110,6 +111,16 @@ function App() {
                   <ProtectedRoute>
                     <HouseholdRoute>
                       <ChoreSwapRequestPage />
+                    </HouseholdRoute>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/board-of-shame"
+                element={
+                  <ProtectedRoute>
+                    <HouseholdRoute>
+                      <BoardOfShamePage />
                     </HouseholdRoute>
                   </ProtectedRoute>
                 }

@@ -130,6 +130,69 @@
   background: var(--mint);
 }
 
+.notification-preferences-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid var(--border-color, #d7e3df);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.notification-preferences-form h3 {
+  margin: 0;
+}
+
+.notification-toggle,
+.notification-minutes {
+  display: grid;
+  gap: 8px;
+  color: var(--text-primary, #173b3b);
+}
+
+.notification-toggle {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+.notification-toggle input[type='checkbox'] {
+  appearance: none;
+  background: #ffffff;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  display: grid;
+  height: 22px;
+  margin: 0;
+  place-content: center;
+  width: 22px;
+}
+
+.notification-toggle input[type='checkbox']:checked {
+  background: #5c9475;
+  border-color: #5c9475;
+}
+
+.notification-toggle input[type='checkbox']:checked::after {
+  color: #ffffff;
+  content: '✓';
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.notification-toggle input[type='checkbox']:focus-visible {
+  outline: 3px solid #b9ddc7;
+  outline-offset: 2px;
+}
+
+.notification-minutes input {
+  color-scheme: light;
+  max-width: 120px;
+  padding: 8px;
+}
+
 .awards-card {
   height: 100%;
 }
@@ -201,5 +264,67 @@
 
   .info-row strong {
     text-align: left;
+  }
+}
+
+.leave-household-dialog-backdrop {
+  align-items: center;
+  background: rgba(29, 55, 52, 0.58);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 20px;
+  position: fixed;
+  z-index: 10;
+}
+
+.leave-household-dialog {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 20px 45px rgba(8, 30, 26, 0.3);
+  max-width: 460px;
+  padding: 26px;
+  width: 100%;
+}
+
+.leave-household-dialog h2 {
+  color: var(--text);
+  font-family: Georgia, serif;
+  font-size: 1.5rem;
+  margin: 0 0 10px;
+}
+
+.leave-household-dialog p {
+  color: var(--muted-text);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.leave-household-dialog-actions {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 24px;
+}
+
+.leave-household-dialog-actions .secondary-button,
+.leave-household-dialog-actions .small-primary-button {
+  font-size: 0.9rem;
+  padding: 11px 10px;
+  width: 100%;
+}
+
+.leave-household-confirm-delete-button {
+  background: #a33d3d;
+}
+
+.leave-household-confirm-delete-button:hover {
+  background: #862f2f;
+}
+
+@media (max-width: 500px) {
+  .leave-household-dialog-actions {
+    grid-template-columns: 1fr;
   }
 }
