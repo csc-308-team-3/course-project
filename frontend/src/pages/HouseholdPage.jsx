@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import HouseholdHeader from '../components/household/HouseholdHeader';
+import WeekSelector from '../components/household/WeekSelector';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
@@ -102,7 +104,6 @@ function HouseholdPage() {
   const { household } = useHousehold();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [copyMessage, setCopyMessage] = useState('');
   const [announcement, setAnnouncement] = useState(null);
   const [announcementDraft, setAnnouncementDraft] = useState('');
   const [announcementError, setAnnouncementError] = useState('');
@@ -188,17 +189,6 @@ function HouseholdPage() {
 
     loadAnnouncement();
   }, [household.id, selectedWeek]);
-
-  async function handleCopyCode() {
-    try {
-      await navigator.clipboard.writeText(household.inviteCode);
-      setCopyMessage('Copied!');
-    } catch {
-      setCopyMessage('Copy failed');
-    }
-
-    window.setTimeout(() => setCopyMessage(''), 2000);
-  }
 
   function startEditingAnnouncement() {
     setAnnouncementDraft(announcement?.message ?? '');
@@ -360,44 +350,16 @@ function HouseholdPage() {
           </p>
         )}
 
-        <section className="board-intro">
-          <p className="eyebrow">HOUSEHOLD CHORE BOARD</p>
-          <h1 className="board-title">{household.name}</h1>
-
-          <div className="board-details">
-            <div className="week-picker">
-              <select
-                className="week-selector"
-                value={selectedWeek}
-                onChange={(event) => setSelectedWeek(event.target.value)}
-                aria-label="Choose a week"
-              >
-                {weekOptions.map((week) => (
-                  <option key={week.value} value={week.value}>
-                    {week.label}
-                  </option>
-                ))}
-              </select>
-
-              <span className="dropdown-arrow" aria-hidden="true">
-                ▼
-              </span>
-            </div>
-
-            <p className="group-code">
-              Group code: <strong>{household.inviteCode}</strong>
-              <button
-                type="button"
-                className="copy-code-button"
-                onClick={handleCopyCode}
-                title={copyMessage || 'Copy group code'}
-                aria-label={copyMessage || 'Copy group code'}
-              >
-                {copyMessage === 'Copied!' ? '✓' : '⧉'}
-              </button>
-            </p>
-          </div>
-        </section>
+        <HouseholdHeader
+          name={household.name}
+          inviteCode={household.inviteCode}
+        >
+          <WeekSelector
+            selectedWeek={selectedWeek}
+            weekOptions={weekOptions}
+            onChange={setSelectedWeek}
+          />
+        </HouseholdHeader>
 
         <section className="board-section">
           <div className="section-heading">
