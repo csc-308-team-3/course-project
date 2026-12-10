@@ -101,10 +101,6 @@
     gap: 18px;
   }
 
-  .board-section .announcement-message {
-    white-space: normal;
-  }
-
   .profile-layout {
     grid-template-columns: 1fr;
   }

@@ -41,16 +41,6 @@
   min-width: 0;
 }
 
-.board-section .announcement-message {
-  color: var(--text);
-  font-family: Georgia, serif;
-  font-size: clamp(1rem, 1.5vw, 1.45rem);
-  line-height: 1.25;
-  margin: 0;
-  opacity: 1;
-  white-space: nowrap;
-}
-
 .small-primary-button {
   background: var(--green);
   border: 0;
