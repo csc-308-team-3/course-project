@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import HouseholdHeader from '../components/household/HouseholdHeader';
 import WeekSelector from '../components/household/WeekSelector';
+import IncomingSwapRequests from '../components/household/IncomingSwapRequests';
+import WeeklyChoreBoard from '../components/household/WeeklyChoreBoard';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
@@ -291,18 +293,6 @@ function HouseholdPage() {
     }
   }
 
-  function statusClass(status) {
-    if (status === 'todo') return 'todo-task';
-    if (status === 'due') return 'due-task';
-    return 'complete-task';
-  }
-
-  function statusMessage(chore, status) {
-    return status === 'complete'
-      ? `Completed ${chore.dueDate}`
-      : `Due ${chore.dueDate}`;
-  }
-
   async function respondToRequest(requestId, action) {
     setChoreSwapRequestError('');
 
@@ -326,12 +316,6 @@ function HouseholdPage() {
     } finally {
       setChoreSwapRequestVersion((version) => version + 1);
     }
-  }
-
-  function outgoingRequestFor(choreId) {
-    return outgoingChoreSwapRequests.find(
-      (choreSwapRequest) => choreSwapRequest.instanceId === choreId,
-    );
   }
 
   return (
@@ -472,131 +456,24 @@ function HouseholdPage() {
             <p className="form-error">{choreSwapRequestError}</p>
           )}
 
-          {incomingChoreSwapRequests.length > 0 && (
-            <section className="incoming-chore-swap-requests">
-              <p className="eyebrow">CHORE SWAP REQUESTS</p>
+          <IncomingSwapRequests
+            requests={incomingChoreSwapRequests}
+            onRespond={respondToRequest}
+          />
 
-              {incomingChoreSwapRequests.map((choreSwapRequest) => (
-                <article
-                  className="incoming-chore-swap-request"
-                  key={choreSwapRequest.id}
-                >
-                  <div>
-                    <p>
-                      <strong>{choreSwapRequest.requesterName}</strong> wants to
-                      swap a chore with you
-                    </p>
-                    <h3>{choreSwapRequest.choreTitle}</h3>
-                    <p>Due {choreSwapRequest.dueDate}</p>
-                  </div>
-
-                  <div className="chore-swap-response-actions">
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      onClick={() =>
-                        respondToRequest(choreSwapRequest.id, 'decline')
-                      }
-                    >
-                      Deny
-                    </button>
-                    <button
-                      type="button"
-                      className="small-primary-button"
-                      onClick={() =>
-                        respondToRequest(choreSwapRequest.id, 'accept')
-                      }
-                    >
-                      Accept
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </section>
-          )}
-
-          <div className="chore-board">
-            <div className="board-row board-labels">
-              <p>Roommates</p>
-              <p className="todo-label">To Do</p>
-              <p className="due-label">Due Today</p>
-              <p className="complete-label">Complete</p>
-            </div>
-
-            {boardLoading && (
-              <div className="board-row">
-                <div className="roommate-name">Loading chores...</div>
-              </div>
-            )}
-
-            {boardError && (
-              <div className="board-row">
-                <div className="roommate-name">{boardError}</div>
-              </div>
-            )}
-
-            {!boardLoading && !boardError && board.roommates.length === 0 && (
-              <div className="board-row">
-                <div className="roommate-name">No chores for this week.</div>
-              </div>
-            )}
-
-            {board?.roommates.map((roommate) => (
-              <div className="board-row" key={roommate.id}>
-                <div className="roommate-name">{roommate.name}</div>
-
-                {['todo', 'due', 'complete'].map((status) => (
-                  <div key={status}>
-                    {roommate.chores[status].map((chore) => (
-                      <div
-                        className={`task-card ${statusClass(status)}`}
-                        key={chore.id}
-                      >
-                        <div>
-                          <h3>{chore.title}</h3>
-                          <p>{statusMessage(chore, status)}</p>
-
-                          {roommate.id === user?.id &&
-                            status !== 'complete' &&
-                            (outgoingRequestFor(chore.id) ? (
-                              <>
-                                <p className="task-card-pending">
-                                  Request pending
-                                </p>
-                                <button
-                                  type="button"
-                                  className="task-card-action"
-                                  onClick={() =>
-                                    cancelRequest(
-                                      outgoingRequestFor(chore.id).id,
-                                    )
-                                  }
-                                >
-                                  Cancel request
-                                </button>
-                              </>
-                            ) : (
-                              <button
-                                type="button"
-                                className="task-card-action"
-                                onClick={() =>
-                                  navigate(
-                                    `/household/chore-swap-requests/${chore.id}`,
-                                    { state: { chore } },
-                                  )
-                                }
-                              >
-                                Swap chore
-                              </button>
-                            ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
+          <WeeklyChoreBoard
+            board={board}
+            loading={boardLoading}
+            error={boardError}
+            userId={user?.id}
+            outgoingRequests={outgoingChoreSwapRequests}
+            onCancelRequest={cancelRequest}
+            onSwap={(chore) =>
+              navigate(`/household/chore-swap-requests/${chore.id}`, {
+                state: { chore },
+              })
+            }
+          />
         </section>
       </section>
 

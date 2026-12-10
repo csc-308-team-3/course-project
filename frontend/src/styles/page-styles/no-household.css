@@ -105,25 +105,6 @@
     white-space: normal;
   }
 
-  .board-row {
-    grid-template-columns: 1fr;
-  }
-  .board-labels {
-    display: none;
-  }
-
-  .board-row > div {
-    border-bottom: 1px solid var(--border);
-    border-right: 0;
-  }
-
-  .board-row > :last-child {
-    border-bottom: 0;
-  }
-  .roommate-name {
-    min-height: auto;
-  }
-
   .profile-layout {
     grid-template-columns: 1fr;
   }
