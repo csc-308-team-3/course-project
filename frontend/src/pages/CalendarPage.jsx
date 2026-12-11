@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import CalendarToolbar from '../components/calendar/CalendarToolbar';
 import HouseholdHeading from '../components/HouseholdHeading';
 import Navbar from '../components/Navbar';
 import { useHousehold } from '../context/HouseholdContext';
@@ -156,44 +157,13 @@ function CalendarPage() {
         </HouseholdHeading>
 
         <section className="calendar-section">
-          <div className="calendar-toolbar">
-            <div className="calendar-month-controls">
-              <button
-                type="button"
-                className="calendar-arrow-button"
-                onClick={() => changeMonth(-1)}
-                aria-label="Show previous month"
-              >
-                ←
-              </button>
-
-              <h2>{monthTitle}</h2>
-
-              <button
-                type="button"
-                className="calendar-arrow-button"
-                onClick={() => changeMonth(1)}
-                aria-label="Show next month"
-              >
-                →
-              </button>
-            </div>
-
-            <label className="calendar-filter">
-              <span>Show</span>
-              <select
-                value={selectedRoommate}
-                onChange={(event) => setSelectedRoommate(event.target.value)}
-              >
-                <option value="">Everyone</option>
-                {roommateOptions.map((roommate) => (
-                  <option key={roommate.id} value={roommate.id}>
-                    {roommate.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          <CalendarToolbar
+            monthTitle={monthTitle}
+            roommateOptions={roommateOptions}
+            selectedRoommate={selectedRoommate}
+            onChangeMonth={changeMonth}
+            onChangeRoommate={setSelectedRoommate}
+          />
 
           {calendarLoading && <p>Loading calendar...</p>}
 
