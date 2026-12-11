@@ -63,6 +63,10 @@
   margin: 0;
 }
 
+.primary-button.chore-completion-button {
+  width: auto;
+}
+
 .back-button {
   align-items: center;
   background: var(--mint);

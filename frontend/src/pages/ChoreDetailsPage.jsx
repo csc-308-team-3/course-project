@@ -2,8 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import PageDecorations from '../components/PageDecorations';
+import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
-import { getChoreInstanceDetails } from '../services/chores';
+import {
+  getChoreInstanceDetails,
+  setChoreInstanceCompletion,
+} from '../services/chores';
 
 function formatDate(dateValue) {
   if (!dateValue) {
@@ -47,10 +51,13 @@ function formatRecurrence(frequency) {
 
 function ChoreDetailsPage() {
   const { instanceId } = useParams();
+  const { user } = useAuth();
   const { household } = useHousehold();
   const [chore, setChore] = useState(null);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [completionError, setCompletionError] = useState('');
 
   const householdId = household?.id;
 
@@ -62,6 +69,7 @@ function ChoreDetailsPage() {
     async function loadChoreDetails() {
       setIsLoading(true);
       setError('');
+      setCompletionError('');
 
       try {
         const data = await getChoreInstanceDetails(householdId, instanceId);
@@ -76,6 +84,26 @@ function ChoreDetailsPage() {
 
     loadChoreDetails();
   }, [householdId, instanceId]);
+
+  async function toggleCompletion() {
+    setCompletionError('');
+    setIsUpdating(true);
+
+    try {
+      const { status } = await setChoreInstanceCompletion(
+        householdId,
+        instanceId,
+        chore.status !== 'complete',
+      );
+      setChore((current) =>
+        current?.instanceId === instanceId ? { ...current, status } : current,
+      );
+    } catch (updateError) {
+      setCompletionError(updateError.message);
+    } finally {
+      setIsUpdating(false);
+    }
+  }
 
   if (!householdId || isLoading) {
     return (
@@ -177,6 +205,25 @@ function ChoreDetailsPage() {
             <p className="eyebrow">INSTRUCTIONS</p>
             <p>{chore.instructions}</p>
           </section>
+
+          {chore.instanceId === instanceId && user?.id === chore.assigneeId && (
+            <button
+              type="button"
+              className="primary-button chore-completion-button"
+              disabled={isUpdating}
+              onClick={toggleCompletion}
+            >
+              {chore.status === 'complete'
+                ? 'Undo completion'
+                : 'Mark complete'}
+            </button>
+          )}
+
+          {completionError && (
+            <p className="form-error" role="alert">
+              {completionError}
+            </p>
+          )}
         </div>
       </section>
     </main>

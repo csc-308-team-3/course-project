@@ -1,3 +1,5 @@
+import { request } from './api';
+
 const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
 export function getWeekStart(dateString) {
@@ -66,4 +68,14 @@ export async function getChoreInstanceDetails(householdId, instanceId) {
   }
 
   return data.chore;
+}
+
+export function setChoreInstanceCompletion(householdId, instanceId, completed) {
+  return request(
+    `/api/households/${householdId}/chore-instances/${instanceId}/completion`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ completed }),
+    },
+  );
 }
