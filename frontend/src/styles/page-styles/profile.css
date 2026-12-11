@@ -40,33 +40,6 @@
   padding: 22px;
 }
 
-.info-row {
-  align-items: baseline;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  justify-content: space-between;
-  padding: 13px 0;
-}
-
-.info-row:first-child {
-  padding-top: 0;
-}
-
-.info-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.info-row span {
-  color: var(--muted-text);
-  font-size: 0.9rem;
-}
-
-.info-row strong {
-  color: var(--text);
-  text-align: right;
-}
-
 .settings-list {
   display: grid;
   gap: 10px;
@@ -199,18 +172,6 @@
 
   .profile-layout {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 600px) {
-  .info-row {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .info-row strong {
-    text-align: left;
   }
 }
 

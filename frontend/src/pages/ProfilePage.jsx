@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ProfileHeader from '../components/profile/ProfileHeader';
+import AccountDetails from '../components/profile/AccountDetails';
+import ProfileEditForm from '../components/profile/ProfileEditForm';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
@@ -9,17 +11,6 @@ import {
   updateNotificationPreferences,
 } from '../services/notifications';
 import { getProfile, updateProfile } from '../services/profile';
-
-function formatMonthAndYear(dateValue) {
-  if (!dateValue) {
-    return 'Not in a household yet';
-  }
-
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(dateValue));
-}
 
 function ProfilePage() {
   const navigate = useNavigate();
@@ -224,87 +215,18 @@ function ProfilePage() {
         {error && <p className="form-error">{error}</p>}
 
         {isEditing && (
-          <section className="profile-section">
-            <p className="eyebrow">EDIT PROFILE</p>
-            <h2>Update account details</h2>
-
-            <form className="profile-info-card" onSubmit={handleSave}>
-              <label>
-                Name
-                <input
-                  name="name"
-                  type="text"
-                  value={form.name}
-                  onChange={handleFormChange}
-                  minLength="1"
-                  maxLength="100"
-                  required
-                />
-              </label>
-
-              <label>
-                Email
-                <input
-                  name="email"
-                  type="email"
-                  value={form.email}
-                  onChange={handleFormChange}
-                  required
-                />
-              </label>
-
-              <div className="form-actions">
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={cancelEditing}
-                  disabled={isSaving}
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="primary-button"
-                  disabled={isSaving}
-                >
-                  {isSaving ? 'Saving…' : 'Save changes'}
-                </button>
-              </div>
-            </form>
-          </section>
+          <ProfileEditForm
+            form={form}
+            saving={isSaving}
+            onChange={handleFormChange}
+            onCancel={cancelEditing}
+            onSubmit={handleSave}
+          />
         )}
 
         <div className="profile-layout">
           <div>
-            <section className="profile-section">
-              <p className="eyebrow">PROFILE INFORMATION</p>
-              <h2>Account details</h2>
-
-              <div className="profile-info-card">
-                <div className="info-row">
-                  <span>Email</span>
-                  <strong>{profile.email}</strong>
-                </div>
-
-                <div className="info-row">
-                  <span>Household member since</span>
-                  <strong>
-                    {formatMonthAndYear(profile.household?.joinedAt)}
-                  </strong>
-                </div>
-
-                <div className="info-row">
-                  <span>Chores completed</span>
-                  <strong>{profile.completedChoreCount}</strong>
-                </div>
-
-                <div className="info-row">
-                  <span>Household</span>
-                  <strong>{profile.household?.name ?? 'None'}</strong>
-                </div>
-              </div>
-            </section>
+            <AccountDetails profile={profile} />
 
             <section className="profile-section">
               <p className="eyebrow">SETTINGS</p>
