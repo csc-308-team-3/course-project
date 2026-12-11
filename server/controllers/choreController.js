@@ -1,5 +1,6 @@
 const choreService = require('../services/choreService');
 const { validateCreateChore } = require('../utils/choreValidation');
+const { isValidUuid } = require('../utils/householdValidation');
 
 async function createChore(request, response) {
   const { errors, value } = validateCreateChore(request.body);
@@ -58,7 +59,40 @@ async function getChoreInstanceDetails(request, response) {
   }
 }
 
+async function setChoreInstanceCompletion(request, response) {
+  const { instanceId, householdId } = request.params;
+  const completed = request.body?.completed;
+
+  if (!isValidUuid(instanceId) || typeof completed !== 'boolean') {
+    return response.status(400).json({
+      error:
+        'A valid chore instance ID and boolean completion state are required.',
+    });
+  }
+
+  try {
+    const result = await choreService.setChoreInstanceCompletion(
+      request.user.id,
+      householdId.toLowerCase(),
+      instanceId.toLowerCase(),
+      completed,
+    );
+
+    return response.status(200).json(result);
+  } catch (error) {
+    if (error instanceof choreService.ChoreServiceError) {
+      return response.status(error.status).json({ error: error.message });
+    }
+
+    console.error('Chore completion update failed.', { code: error.code });
+    return response
+      .status(500)
+      .json({ error: 'Unable to update chore status.' });
+  }
+}
+
 module.exports = {
   createChore,
   getChoreInstanceDetails,
+  setChoreInstanceCompletion,
 };

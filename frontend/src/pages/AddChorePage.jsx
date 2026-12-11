@@ -18,6 +18,11 @@ function validateForm(form, members) {
     errors.push('Enter a positive whole number of minutes.');
   }
 
+  const points = Number(form.completionPoints);
+  if (!Number.isInteger(points) || points < 10 || points > 100) {
+    errors.push('Enter a whole number of completion points from 10 to 100.');
+  }
+
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(form.dueTime)) {
     errors.push('Enter a valid due time.');
   }
@@ -60,6 +65,7 @@ function AddChorePage() {
     assigneeId: '',
     instructions: '',
     estimatedDuration: '',
+    completionPoints: '10',
     dueTime: '',
     dueDate: '',
     type: 'one-time',
@@ -79,6 +85,12 @@ function AddChorePage() {
 
   function handleChange(event) {
     const { name, value } = event.target;
+    if (
+      name === 'completionPoints' &&
+      (!/^\d{0,3}$/.test(value) || Number(value) > 100)
+    ) {
+      return;
+    }
     setForm((current) => ({ ...current, [name]: value }));
     setErrors([]);
   }
@@ -107,6 +119,7 @@ function AddChorePage() {
         category: form.category.trim(),
         instructions: form.instructions.trim(),
         estimatedDuration: Number(form.estimatedDuration),
+        completionPoints: Number(form.completionPoints),
         dueTime: form.dueTime,
         assigneeId: form.assigneeId,
         dueDate,
@@ -213,6 +226,18 @@ function AddChorePage() {
               max="2147483647"
               step="1"
               value={form.estimatedDuration}
+              onChange={handleChange}
+              required
+            />
+
+            <label htmlFor="chore-points">Completion points (10–100)</label>
+            <input
+              id="chore-points"
+              name="completionPoints"
+              type="text"
+              inputMode="numeric"
+              maxLength={3}
+              value={form.completionPoints}
               onChange={handleChange}
               required
             />

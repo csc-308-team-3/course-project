@@ -1,6 +1,8 @@
 const { randomUUID } = require('node:crypto');
 const { getPool } = require('../db');
 
+const { DEFAULT_COMPLETION_POINTS } = require('../utils/choreValidation');
+
 class ChoreServiceError extends Error {
   constructor(status, message) {
     super(message);
@@ -31,6 +33,7 @@ function formatTime(value) {
 
 async function createChore(userId, householdId, input) {
   const client = await getPool().connect();
+  const completionPoints = input.completionPoints ?? DEFAULT_COMPLETION_POINTS;
 
   try {
     await client.query('BEGIN');
@@ -72,9 +75,9 @@ async function createChore(userId, householdId, input) {
     await client.query(
       `INSERT INTO chores (
      id, household_id, title, category, instructions,
-     estimated_duration, recurrence_frequency, recurrence_start_date
+     estimated_duration, recurrence_frequency, recurrence_start_date, completion_points
    )
-   VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
       [
         choreId,
         householdId,
@@ -84,6 +87,7 @@ async function createChore(userId, householdId, input) {
         input.estimatedDuration,
         input.recurrenceFrequency,
         input.recurrenceStartDate,
+        completionPoints,
       ],
     );
 
@@ -147,6 +151,7 @@ async function createChore(userId, householdId, input) {
         category: input.category,
         instructions: input.instructions,
         estimatedDuration: input.estimatedDuration,
+        completionPoints,
         recurrenceFrequency: input.recurrenceFrequency,
         recurrenceStartDate: input.recurrenceStartDate,
       },
@@ -219,8 +224,96 @@ async function getChoreInstanceDetails(userId, householdId, instanceId) {
   };
 }
 
+async function setChoreInstanceCompletion(
+  userId,
+  householdId,
+  instanceId,
+  completed,
+) {
+  const client = await getPool().connect();
+
+  try {
+    await client.query('BEGIN');
+
+    const {
+      rows: [instance],
+    } = await client.query(
+      `SELECT chore_instances.assignee_id, chore_instances.status,
+              chore_instances.completed_at, chore_instances.completion_points,
+              chores.completion_points AS award_points
+       FROM chore_instances
+       JOIN chores ON chores.id = chore_instances.chore_id
+       WHERE chore_instances.id = $1 AND chores.household_id = $2
+       FOR UPDATE`,
+      [instanceId, householdId],
+    );
+    const {
+      rows: [member],
+    } = await client.query(
+      'SELECT household_id FROM users WHERE id = $1 FOR UPDATE',
+      [userId],
+    );
+
+    if (!member) {
+      throw new ChoreServiceError(401, 'Authentication is required.');
+    }
+    if (member.household_id !== householdId) {
+      throw new ChoreServiceError(
+        403,
+        'You are not a member of this household.',
+      );
+    }
+    if (!instance) {
+      throw new ChoreServiceError(404, 'Chore not found.');
+    }
+    if (instance.assignee_id !== userId) {
+      throw new ChoreServiceError(
+        403,
+        'Only the assigned roommate can update this chore.',
+      );
+    }
+
+    const wasCompleted =
+      instance.completed_at !== null ||
+      ['complete', 'completed'].includes(instance.status);
+    let status = completed ? 'complete' : instance.status;
+
+    if (completed !== wasCompleted) {
+      if (!completed) {
+        status = 'assigned';
+      }
+      const points = completed ? instance.award_points : 0;
+      const adjustment = points - instance.completion_points;
+
+      await client.query(
+        `UPDATE chore_instances
+         SET status = $2,
+             completed_at = CASE WHEN $3::boolean THEN NOW() ELSE NULL END,
+             completion_points = $4
+         WHERE id = $1`,
+        [instanceId, status, completed, points],
+      );
+      if (adjustment !== 0) {
+        await client.query(
+          'UPDATE users SET score = score + $2 WHERE id = $1',
+          [instance.assignee_id, adjustment],
+        );
+      }
+    }
+
+    await client.query('COMMIT');
+    return { status };
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 module.exports = {
   ChoreServiceError,
   createChore,
   getChoreInstanceDetails,
+  setChoreInstanceCompletion,
 };

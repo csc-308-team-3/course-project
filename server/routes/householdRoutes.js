@@ -2,6 +2,7 @@ const express = require('express');
 const {
   createChore,
   getChoreInstanceDetails,
+  setChoreInstanceCompletion,
 } = require('../controllers/choreController');
 const {
   createHousehold,
@@ -22,6 +23,11 @@ router.get(
   '/:householdId/chore-instances/:instanceId',
   requireValidHouseholdId,
   getChoreInstanceDetails,
+);
+router.patch(
+  '/:householdId/chore-instances/:instanceId/completion',
+  requireValidHouseholdId,
+  setChoreInstanceCompletion,
 );
 router.post('/', createHousehold);
 router.get('/me', getCurrentHousehold);

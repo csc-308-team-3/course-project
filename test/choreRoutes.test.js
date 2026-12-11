@@ -5,6 +5,7 @@ jest.mock('../server/services/choreService', () => {
     ...actual,
     createChore: jest.fn(),
     getChoreInstanceDetails: jest.fn(),
+    setChoreInstanceCompletion: jest.fn(),
   };
 });
 
@@ -85,6 +86,47 @@ function getChoreDetails(householdId = HOUSEHOLD_ID, instanceId = INSTANCE_ID) {
   );
 }
 
+function patchCompletion(payload, instanceId = INSTANCE_ID) {
+  return fetch(
+    `${baseUrl}/api/households/${HOUSEHOLD_ID}/chore-instances/${instanceId}/completion`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+test('requires session authentication to update completion', async () => {
+  expect((await patchCompletion({ completed: true })).status).toBe(401);
+  expect(choreService.setChoreInstanceCompletion).not.toHaveBeenCalled();
+});
+
+test('validates the completion flag and instance ID before writing', async () => {
+  authenticatedUser = { id: USER_ID };
+  expect((await patchCompletion({ completed: 'true' })).status).toBe(400);
+  expect((await patchCompletion({ completed: true }, 'invalid')).status).toBe(
+    400,
+  );
+  expect(choreService.setChoreInstanceCompletion).not.toHaveBeenCalled();
+});
+
+test('passes the desired completion state through the authenticated route', async () => {
+  authenticatedUser = { id: USER_ID };
+  choreService.setChoreInstanceCompletion.mockResolvedValue({
+    status: 'assigned',
+  });
+  const response = await patchCompletion({ completed: false });
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ status: 'assigned' });
+  expect(choreService.setChoreInstanceCompletion).toHaveBeenCalledWith(
+    USER_ID,
+    HOUSEHOLD_ID,
+    INSTANCE_ID,
+    false,
+  );
+});
+
 test('rejects unauthenticated requests with 401', async () => {
   const response = await postChore();
 
@@ -119,12 +161,27 @@ test('returns 201 for a valid authenticated creation request', async () => {
 
   expect(response.status).toBe(201);
   expect(await response.json()).toEqual(result);
-  expect(choreService.createChore).toHaveBeenCalledWith(
-    USER_ID,
-    HOUSEHOLD_ID,
-    body,
-  );
+  expect(choreService.createChore).toHaveBeenCalledWith(USER_ID, HOUSEHOLD_ID, {
+    ...body,
+    completionPoints: 10,
+  });
 });
+
+test.each([9, 101, 10.5, '50', null])(
+  'rejects invalid completion points %p',
+  async (completionPoints) => {
+    authenticatedUser = { id: USER_ID };
+    const response = await postChore(HOUSEHOLD_ID, {
+      ...body,
+      completionPoints,
+    });
+    expect(response.status).toBe(400);
+    expect((await response.json()).details).toContain(
+      'completionPoints must be an integer between 10 and 100.',
+    );
+    expect(choreService.createChore).not.toHaveBeenCalled();
+  },
+);
 
 test('returns validation errors through the HTTP endpoint', async () => {
   authenticatedUser = { id: USER_ID };

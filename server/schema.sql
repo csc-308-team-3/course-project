@@ -19,6 +19,7 @@ CREATE TABLE chores (
   title TEXT NOT NULL,
   instructions TEXT NOT NULL,
   estimated_duration INTEGER NOT NULL CHECK (estimated_duration > 0),
+  completion_points INTEGER NOT NULL DEFAULT 10 CHECK (completion_points BETWEEN 10 AND 100),
   recurrence_frequency TEXT NOT NULL
 );
 
@@ -29,7 +30,8 @@ CREATE TABLE chore_instances (
   due_date DATE NOT NULL,
   due_time TIME NOT NULL,
   status TEXT NOT NULL,
-  completed_at TIMESTAMPTZ
+  completed_at TIMESTAMPTZ,
+  completion_points INTEGER NOT NULL DEFAULT 0 CHECK (completion_points >= 0)
 );
 
 CREATE TABLE chore_rotations (
