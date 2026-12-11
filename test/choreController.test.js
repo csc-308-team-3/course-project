@@ -4,15 +4,20 @@ jest.mock('../server/services/choreService', () => {
   return {
     ...actual,
     createChore: jest.fn(),
+    getChoreInstanceDetails: jest.fn(),
   };
 });
 
 const choreService = require('../server/services/choreService');
-const { createChore } = require('../server/controllers/choreController');
+const {
+  createChore,
+  getChoreInstanceDetails,
+} = require('../server/controllers/choreController');
 
 const USER_ID = '11111111-1111-1111-1111-111111111111';
 const HOUSEHOLD_ID = '22222222-2222-2222-2222-222222222222';
 const ASSIGNEE_ID = '33333333-3333-3333-3333-333333333333';
+const INSTANCE_ID = '44444444-4444-4444-4444-444444444444';
 
 function validBody() {
   return {
@@ -33,6 +38,16 @@ function createRequest(body = validBody()) {
     user: { id: USER_ID },
     params: { householdId: HOUSEHOLD_ID },
     body,
+  };
+}
+
+function createDetailsRequest() {
+  return {
+    user: { id: USER_ID },
+    params: {
+      householdId: HOUSEHOLD_ID,
+      instanceId: INSTANCE_ID,
+    },
   };
 }
 
@@ -185,5 +200,59 @@ test('returns a generic 500 response for unexpected failures', async () => {
   expect(response.status).toHaveBeenCalledWith(500);
   expect(response.json).toHaveBeenCalledWith({
     error: 'Unable to create chore.',
+  });
+});
+
+test('returns 200 with a chore instance’s details', async () => {
+  const chore = {
+    instanceId: INSTANCE_ID,
+    choreId: 'created-chore',
+    title: 'Wash dishes',
+    assigneeName: 'Sam',
+    dueDate: '2026-10-26',
+    dueTime: '18:30',
+  };
+  choreService.getChoreInstanceDetails.mockResolvedValue(chore);
+  const response = createResponse();
+
+  await getChoreInstanceDetails(createDetailsRequest(), response);
+
+  expect(choreService.getChoreInstanceDetails).toHaveBeenCalledWith(
+    USER_ID,
+    HOUSEHOLD_ID,
+    INSTANCE_ID,
+  );
+  expect(response.status).toHaveBeenCalledWith(200);
+  expect(response.json).toHaveBeenCalledWith({ chore });
+});
+
+test.each([
+  [401, 'Authentication is required.'],
+  [403, 'You are not a member of this household.'],
+  [404, 'Chore not found.'],
+])('preserves detail service error status %s', async (status, message) => {
+  choreService.getChoreInstanceDetails.mockRejectedValue(
+    new choreService.ChoreServiceError(status, message),
+  );
+  const response = createResponse();
+
+  await getChoreInstanceDetails(createDetailsRequest(), response);
+
+  expect(response.status).toHaveBeenCalledWith(status);
+  expect(response.json).toHaveBeenCalledWith({ error: message });
+});
+
+test('returns a generic 500 response when detail lookup fails unexpectedly', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  choreService.getChoreInstanceDetails.mockRejectedValue(
+    new Error('Private database details'),
+  );
+  const response = createResponse();
+
+  await getChoreInstanceDetails(createDetailsRequest(), response);
+
+  expect(response.status).toHaveBeenCalledWith(500);
+  expect(response.json).toHaveBeenCalledWith({
+    error: 'Unable to load chore details.',
   });
 });

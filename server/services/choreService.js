@@ -9,6 +9,26 @@ class ChoreServiceError extends Error {
   }
 }
 
+function formatDate(value) {
+  if (!value) {
+    return null;
+  }
+
+  return value instanceof Date
+    ? value.toISOString().slice(0, 10)
+    : String(value).slice(0, 10);
+}
+
+function formatTime(value) {
+  if (!value) {
+    return null;
+  }
+
+  return value instanceof Date
+    ? value.toISOString().slice(11, 16)
+    : String(value).slice(0, 5);
+}
+
 async function createChore(userId, householdId, input) {
   const client = await getPool().connect();
 
@@ -140,4 +160,67 @@ async function createChore(userId, householdId, input) {
   }
 }
 
-module.exports = { ChoreServiceError, createChore };
+async function getChoreInstanceDetails(userId, householdId, instanceId) {
+  const membership = await getPool().query(
+    'SELECT household_id FROM users WHERE id = $1',
+    [userId],
+  );
+
+  if (!membership.rows[0]) {
+    throw new ChoreServiceError(401, 'Authentication is required.');
+  }
+
+  if (membership.rows[0].household_id !== householdId) {
+    throw new ChoreServiceError(403, 'You are not a member of this household.');
+  }
+
+  const result = await getPool().query(
+    `
+      SELECT
+        chore_instances.id AS "instanceId",
+        chores.id AS "choreId",
+        chores.title,
+        COALESCE(chores.category, 'Uncategorized') AS category,
+        chores.instructions,
+        chores.estimated_duration AS "estimatedDuration",
+        chores.recurrence_frequency AS "recurrenceFrequency",
+        chores.recurrence_start_date AS "recurrenceStartDate",
+        chore_instances.assignee_id AS "assigneeId",
+        users.name AS "assigneeName",
+        chore_instances.due_date AS "dueDate",
+        chore_instances.due_time AS "dueTime",
+        CASE
+          WHEN chore_instances.completed_at IS NOT NULL
+            OR chore_instances.status IN ('complete', 'completed')
+            THEN 'complete'
+          ELSE chore_instances.status
+        END AS status
+      FROM chore_instances
+      JOIN chores ON chores.id = chore_instances.chore_id
+      JOIN users ON users.id = chore_instances.assignee_id
+      WHERE chore_instances.id = $1
+        AND chores.household_id = $2
+        AND users.household_id = $2
+    `,
+    [instanceId, householdId],
+  );
+
+  if (!result.rows[0]) {
+    throw new ChoreServiceError(404, 'Chore not found.');
+  }
+
+  const chore = result.rows[0];
+
+  return {
+    ...chore,
+    recurrenceStartDate: formatDate(chore.recurrenceStartDate),
+    dueDate: formatDate(chore.dueDate),
+    dueTime: formatTime(chore.dueTime),
+  };
+}
+
+module.exports = {
+  ChoreServiceError,
+  createChore,
+  getChoreInstanceDetails,
+};

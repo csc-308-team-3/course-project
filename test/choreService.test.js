@@ -4,7 +4,10 @@ jest.mock('../server/db', () => ({
 
 const { newDb } = require('pg-mem');
 const { getPool } = require('../server/db');
-const { createChore } = require('../server/services/choreService');
+const {
+  createChore,
+  getChoreInstanceDetails,
+} = require('../server/services/choreService');
 
 const HOUSEHOLD_ID = '11111111-1111-1111-1111-111111111111';
 const CREATOR_ID = '22222222-2222-2222-2222-222222222222';
@@ -167,4 +170,55 @@ test('rejects an assignee from another household', async () => {
 
   const chores = await pool.query('SELECT * FROM chores');
   expect(chores.rows).toHaveLength(0);
+});
+
+test('returns saved details for a chore instance in the household', async () => {
+  const created = await createChore(CREATOR_ID, HOUSEHOLD_ID, validInput);
+
+  const details = await getChoreInstanceDetails(
+    CREATOR_ID,
+    HOUSEHOLD_ID,
+    created.instance.id,
+  );
+
+  expect(details).toMatchObject({
+    instanceId: created.instance.id,
+    choreId: created.chore.id,
+    title: validInput.title,
+    category: validInput.category,
+    instructions: validInput.instructions,
+    estimatedDuration: validInput.estimatedDuration,
+    recurrenceFrequency: 'one-time',
+    recurrenceStartDate: null,
+    assigneeId: ASSIGNEE_ID,
+    assigneeName: 'Sam',
+    dueDate: validInput.dueDate,
+    dueTime: validInput.dueTime,
+    status: 'assigned',
+  });
+});
+
+test('rejects details for a user who is not in the household', async () => {
+  const created = await createChore(CREATOR_ID, HOUSEHOLD_ID, validInput);
+
+  await pool.query('UPDATE users SET household_id = $1 WHERE id = $2', [
+    OTHER_HOUSEHOLD_ID,
+    CREATOR_ID,
+  ]);
+
+  await expect(
+    getChoreInstanceDetails(CREATOR_ID, HOUSEHOLD_ID, created.instance.id),
+  ).rejects.toMatchObject({
+    status: 403,
+    message: 'You are not a member of this household.',
+  });
+});
+
+test('rejects an unknown chore instance', async () => {
+  await expect(
+    getChoreInstanceDetails(CREATOR_ID, HOUSEHOLD_ID, OTHER_HOUSEHOLD_ID),
+  ).rejects.toMatchObject({
+    status: 404,
+    message: 'Chore not found.',
+  });
 });
