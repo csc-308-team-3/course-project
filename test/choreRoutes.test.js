@@ -4,6 +4,7 @@ jest.mock('../server/services/choreService', () => {
   return {
     ...actual,
     createChore: jest.fn(),
+    getChoreInstanceDetails: jest.fn(),
   };
 });
 
@@ -15,6 +16,7 @@ const householdRoutes = require('../server/routes/householdRoutes');
 const USER_ID = '11111111-1111-1111-1111-111111111111';
 const HOUSEHOLD_ID = '22222222-2222-2222-2222-222222222222';
 const ASSIGNEE_ID = '33333333-3333-3333-3333-333333333333';
+const INSTANCE_ID = '44444444-4444-4444-4444-444444444444';
 
 const body = {
   title: 'Wash dishes',
@@ -75,6 +77,12 @@ function postChore(householdId = HOUSEHOLD_ID, payload = body) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
+}
+
+function getChoreDetails(householdId = HOUSEHOLD_ID, instanceId = INSTANCE_ID) {
+  return fetch(
+    `${baseUrl}/api/households/${householdId}/chore-instances/${instanceId}`,
+  );
 }
 
 test('rejects unauthenticated requests with 401', async () => {
@@ -148,5 +156,61 @@ test('returns 403 when the service rejects household membership', async () => {
   expect(response.status).toBe(403);
   expect(await response.json()).toEqual({
     error: 'You are not a member of this household.',
+  });
+});
+
+test('rejects an unauthenticated chore-detail request with 401', async () => {
+  const response = await getChoreDetails();
+
+  expect(response.status).toBe(401);
+  expect(await response.json()).toEqual({
+    error: 'Authentication is required.',
+  });
+  expect(choreService.getChoreInstanceDetails).not.toHaveBeenCalled();
+});
+
+test('rejects an invalid household ID for a chore-detail request', async () => {
+  authenticatedUser = { id: USER_ID };
+
+  const response = await getChoreDetails('not-a-uuid');
+
+  expect(response.status).toBe(400);
+  expect(await response.json()).toEqual({
+    error: 'A valid household ID is required.',
+  });
+  expect(choreService.getChoreInstanceDetails).not.toHaveBeenCalled();
+});
+
+test('returns details for a valid authenticated chore-detail request', async () => {
+  authenticatedUser = { id: USER_ID };
+  const chore = {
+    instanceId: INSTANCE_ID,
+    choreId: 'created-chore',
+    title: 'Wash dishes',
+  };
+  choreService.getChoreInstanceDetails.mockResolvedValue(chore);
+
+  const response = await getChoreDetails();
+
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ chore });
+  expect(choreService.getChoreInstanceDetails).toHaveBeenCalledWith(
+    USER_ID,
+    HOUSEHOLD_ID,
+    INSTANCE_ID,
+  );
+});
+
+test('returns a service error through the chore-detail endpoint', async () => {
+  authenticatedUser = { id: USER_ID };
+  choreService.getChoreInstanceDetails.mockRejectedValue(
+    new choreService.ChoreServiceError(404, 'Chore not found.'),
+  );
+
+  const response = await getChoreDetails();
+
+  expect(response.status).toBe(404);
+  expect(await response.json()).toEqual({
+    error: 'Chore not found.',
   });
 });

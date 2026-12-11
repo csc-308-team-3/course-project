@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import styles from './ChoreCard.module.css';
 
 const statusStyles = {
@@ -17,10 +18,12 @@ export default function ChoreCard({
   return (
     <div className={`${styles.taskCard} ${statusStyles[status]}`}>
       <div>
-        <h3>{chore.title}</h3>
-        <p>
-          {status === 'complete' ? 'Completed' : 'Due'} {chore.dueDate}
-        </p>
+        <Link className={styles.taskCardLink} to={`/chores/${chore.id}`}>
+          <h3>{chore.title}</h3>
+          <p>
+            {status === 'complete' ? 'Completed' : 'Due'} {chore.dueDate}
+          </p>
+        </Link>
         {canSwap &&
           (outgoingRequest ? (
             <>

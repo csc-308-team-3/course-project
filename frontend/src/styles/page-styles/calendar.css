@@ -143,6 +143,25 @@
   padding: 6px 7px;
 }
 
+.calendar-chore {
+  cursor: pointer;
+  display: block;
+  text-decoration: none;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.calendar-chore:hover {
+  background: #dceee2;
+  transform: translateY(-1px);
+}
+
+.calendar-chore:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
 @media (max-width: 760px) {
   .calendar-toolbar {
     align-items: flex-start;

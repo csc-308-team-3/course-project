@@ -22,6 +22,40 @@
   margin-top: 3px;
 }
 
+.taskCardLink {
+  border-radius: 8px;
+  color: inherit;
+  display: block;
+  text-decoration: none;
+}
+
+.taskCardLink h3 {
+  transition: color 150ms ease;
+}
+
+.taskCardLink h3::after {
+  color: var(--green);
+  content: ' →';
+  font-size: 0.85rem;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.taskCardLink:hover h3,
+.taskCardLink:focus-visible h3 {
+  color: var(--green);
+}
+
+.taskCardLink:hover h3::after,
+.taskCardLink:focus-visible h3::after {
+  opacity: 1;
+}
+
+.taskCardLink:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+
 .taskCardAction {
   background: transparent;
   border: 0;

@@ -1,22 +1,26 @@
 /*
  * Chore-details page styles.
- * Controls the selected chore’s information, status controls,
- * instructions, and back-navigation button.
+ * Controls real saved chore information and back navigation.
  */
 
 .chore-details-card {
-  max-width: 800px;
-  padding: 42px;
+  max-width: 1160px;
+  padding: 30px 38px 42px;
 }
 
-.chore-details-card > .back-button {
+.chore-details-content {
+  margin: 46px auto 0;
+  max-width: 800px;
+}
+
+.chore-details-content > .back-button {
   margin-bottom: 28px;
 }
 
 .chore-meta {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 30px 0 18px;
 }
 
@@ -59,19 +63,6 @@
   margin: 0;
 }
 
-.status-field {
-  align-items: flex-start;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.status-select {
-  display: block;
-  min-width: 210px;
-  width: fit-content;
-}
-
 .back-button {
   align-items: center;
   background: var(--mint);
@@ -84,20 +75,33 @@
   padding: 10px 14px;
   text-decoration: none;
   transition:
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
 }
 
 .back-button:hover {
   box-shadow: 0 8px 16px rgba(8, 30, 26, 0.1);
+  transform: translateY(-1px);
 }
 
-.not-found-card {
-  max-width: 640px;
-}
 .not-found-card .page-title {
   margin: 8px 0 14px;
 }
+
 .not-found-card .page-subtitle {
   margin: 0 0 30px;
+}
+
+@media (max-width: 760px) {
+  .chore-details-card {
+    padding: 24px 18px;
+  }
+
+  .chore-details-content {
+    margin-top: 32px;
+  }
+
+  .chore-meta {
+    grid-template-columns: 1fr;
+  }
 }

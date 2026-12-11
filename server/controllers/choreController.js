@@ -34,4 +34,31 @@ async function createChore(request, response) {
   }
 }
 
-module.exports = { createChore };
+async function getChoreInstanceDetails(request, response) {
+  try {
+    const chore = await choreService.getChoreInstanceDetails(
+      request.user.id,
+      request.params.householdId.toLowerCase(),
+      request.params.instanceId.toLowerCase(),
+    );
+
+    return response.status(200).json({ chore });
+  } catch (error) {
+    if (error instanceof choreService.ChoreServiceError) {
+      return response.status(error.status).json({
+        error: error.message,
+      });
+    }
+
+    console.error('Chore detail lookup failed.', { code: error.code });
+
+    return response.status(500).json({
+      error: 'Unable to load chore details.',
+    });
+  }
+}
+
+module.exports = {
+  createChore,
+  getChoreInstanceDetails,
+};
