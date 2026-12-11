@@ -14,19 +14,6 @@
   padding: 30px 38px 42px;
 }
 
-.board-intro {
-  padding: 46px 0 32px;
-  text-align: center;
-}
-
-.board-title {
-  color: var(--text);
-  font-family: Georgia, serif;
-  font-size: clamp(2.8rem, 7vw, 5rem);
-  line-height: 1;
-  margin: 0 0 26px;
-}
-
 .board-section {
   border-top: 1px solid var(--border);
   padding-top: 28px;

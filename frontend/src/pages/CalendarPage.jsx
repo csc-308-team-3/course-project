@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import HouseholdHeading from '../components/HouseholdHeading';
 import Navbar from '../components/Navbar';
 import { useHousehold } from '../context/HouseholdContext';
 
@@ -143,13 +144,15 @@ function CalendarPage() {
       <section className="app-card household-card calendar-card">
         <Navbar />
 
-        <section className="board-intro calendar-intro">
-          <p className="eyebrow">HOUSEHOLD CHORE CALENDAR</p>
-          <h1 className="board-title">{household.name}</h1>
+        <HouseholdHeading
+          name={household.name}
+          eyebrow="HOUSEHOLD CHORE CALENDAR"
+          className="calendar-intro"
+        >
           <p className="page-subtitle">
             See what is coming up and keep everyone on the same page.
           </p>
-        </section>
+        </HouseholdHeading>
 
         <section className="calendar-section">
           <div className="calendar-toolbar">

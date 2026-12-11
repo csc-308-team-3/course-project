@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import HouseholdHeading from '../HouseholdHeading';
 import styles from './HouseholdHeader.module.css';
 
 export default function HouseholdHeader({ name, inviteCode, children }) {
@@ -16,10 +17,7 @@ export default function HouseholdHeader({ name, inviteCode, children }) {
   }
 
   return (
-    <section className="board-intro">
-      <p className="eyebrow">HOUSEHOLD CHORE BOARD</p>
-      <h1 className="board-title">{name}</h1>
-
+    <HouseholdHeading name={name} eyebrow="HOUSEHOLD CHORE BOARD">
       <div className={styles.boardDetails}>
         {children}
 
@@ -36,6 +34,6 @@ export default function HouseholdHeader({ name, inviteCode, children }) {
           </button>
         </p>
       </div>
-    </section>
+    </HouseholdHeading>
   );
 }
