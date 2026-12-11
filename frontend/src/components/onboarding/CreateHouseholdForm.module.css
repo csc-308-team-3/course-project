@@ -1,0 +1,17 @@
+.form {
+  display: grid;
+  gap: 10px;
+  margin-top: 34px;
+  text-align: left;
+}
+
+.form label {
+  font-weight: 700;
+}
+.form input {
+  width: 100%;
+}
+
+.form :global(.secondary-button) {
+  width: 100%;
+}
