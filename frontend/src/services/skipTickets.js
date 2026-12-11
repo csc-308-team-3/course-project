@@ -17,6 +17,11 @@ function createDashboard(householdId) {
         title: 'Take out the trash',
         dueLabel: 'Due tomorrow',
       },
+      {
+        id: 'mock-chore-bathroom',
+        title: 'Clean the bathroom',
+        dueLabel: 'Due Friday',
+      },
     ],
     disputes: [],
   };
@@ -86,6 +91,28 @@ export async function submitDispute(householdId, { choreId, reason }) {
     reason: trimmedReason,
     status: 'Pending review',
   });
+
+  return cloneDashboard(dashboard);
+}
+
+// The household review UI will call the backend equivalent once that contract exists.
+export async function transitionDispute(householdId, disputeId, status) {
+  const dashboard = dashboardFor(householdId);
+  const dispute = dashboard.disputes.find((item) => item.id === disputeId);
+
+  if (!dispute) {
+    throw new Error('This dispute does not belong to your household.');
+  }
+
+  if (!['Approved', 'Rejected'].includes(status)) {
+    throw new Error('A dispute can only be approved or rejected.');
+  }
+
+  if (dispute.status !== 'Pending review') {
+    throw new Error('Only pending disputes can be reviewed.');
+  }
+
+  dispute.status = status;
 
   return cloneDashboard(dashboard);
 }
