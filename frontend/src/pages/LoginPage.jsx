@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { login, loginWithGoogle } from '../services/auth';
-import '../styles/auth.css';
+import AuthLayout from '../components/auth/AuthLayout';
 
 function loadGoogleIdentityServices() {
   if (window.google?.accounts?.id) {
@@ -104,82 +104,70 @@ function LoginPage() {
   }
 
   return (
-    <main className="app-page">
-      <div className="bubble bubble-one" />
-      <div className="bubble bubble-two" />
-      <div className="sparkle sparkle-one">✦</div>
-      <div className="sparkle sparkle-two">✦</div>
+    <AuthLayout eyebrow="WHOSE CHORE IS IT?" subtitle="Do your chores, mate!">
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          placeholder="name@example.com"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
 
-      <section className="app-card auth-card">
-        <div className="brand-mark">⌂</div>
-        <p className="eyebrow">WHOSE CHORE IS IT?</p>
-        <h1 className="page-title">ChoreMate</h1>
-        <p className="page-subtitle">Do your chores, mate!</p>
-
-        <form onSubmit={handleSubmit}>
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            placeholder="name@example.com"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
-
-          <div className="password-row">
-            <label htmlFor="password">Password</label>
-            <button type="button" className="text-button">
-              Forgot password?
-            </button>
-          </div>
-
-          <input
-            id="password"
-            type="password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
-
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            className="primary-button"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? 'Logging in…' : 'Log In'}
+        <div className="password-row">
+          <label htmlFor="password">Password</label>
+          <button type="button" className="text-button">
+            Forgot password?
           </button>
-        </form>
-
-        <div className="divider">
-          <span />
-          <p>OR</p>
-          <span />
         </div>
 
-        {import.meta.env.VITE_GOOGLE_CLIENT_ID ? (
-          <div className="google-signin" ref={googleButtonRef} />
-        ) : (
+        <input
+          id="password"
+          type="password"
+          placeholder="••••••••"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
+        />
+
+        {error && (
           <p className="form-error" role="alert">
-            Google sign-in is not configured.
+            {error}
           </p>
         )}
 
-        <p className="create-account">
-          New here?{' '}
-          <button type="button" onClick={() => navigate('/register')}>
-            Create an account
-          </button>
+        <button
+          type="submit"
+          className="primary-button"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? 'Logging in…' : 'Log In'}
+        </button>
+      </form>
+
+      <div className="divider">
+        <span />
+        <p>OR</p>
+        <span />
+      </div>
+
+      {import.meta.env.VITE_GOOGLE_CLIENT_ID ? (
+        <div className="google-signin" ref={googleButtonRef} />
+      ) : (
+        <p className="form-error" role="alert">
+          Google sign-in is not configured.
         </p>
-      </section>
-    </main>
+      )}
+
+      <p className="create-account">
+        New here?{' '}
+        <button type="button" onClick={() => navigate('/register')}>
+          Create an account
+        </button>
+      </p>
+    </AuthLayout>
   );
 }
 

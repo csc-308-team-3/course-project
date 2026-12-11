@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import PageDecorations from '../components/PageDecorations';
 import Navbar from '../components/Navbar';
 import { useHousehold } from '../context/HouseholdContext';
 
@@ -45,10 +46,7 @@ function NoHouseholdPage() {
 
   return (
     <main className="app-page no-household-page">
-      <div className="bubble bubble-one" />
-      <div className="bubble bubble-two" />
-      <div className="sparkle sparkle-one">✦</div>
-      <div className="sparkle sparkle-two">✦</div>
+      <PageDecorations />
 
       <section className="app-card no-household-card">
         <Navbar />
