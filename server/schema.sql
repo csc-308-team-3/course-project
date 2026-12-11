@@ -29,7 +29,8 @@ CREATE TABLE chore_instances (
   due_date DATE NOT NULL,
   due_time TIME NOT NULL,
   status TEXT NOT NULL,
-  completed_at TIMESTAMPTZ
+  completed_at TIMESTAMPTZ,
+  completion_points INTEGER NOT NULL DEFAULT 0 CHECK (completion_points >= 0)
 );
 
 CREATE TABLE chore_rotations (

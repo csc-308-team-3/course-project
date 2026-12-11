@@ -114,6 +114,20 @@ A successful request returns HTTP 201 with `chore` and `instance`.
 The database requires the base schema and the chore-recurrence
 migration, which adds category and recurrence_start_date.
 
+### Chore completion
+
+Apply `server/migrations/chore-completion-points.sql` to existing databases
+before deploying the completion endpoint.
+
+`PATCH /api/households/:householdId/chore-instances/:instanceId/completion`
+accepts `{ "completed": true }` to complete a chore or
+`{ "completed": false }` to undo completion. Only the assigned roommate can
+make the change. A successful response returns the chore's current `status`.
+
+Completing an assignment earns 10 leaderboard points. Undoing completion
+reverses the points recorded for that instance. The migration leaves existing
+scores and previously completed chores as they are.
+
 ## Figma Storyboard Link
 
 https://www.figma.com/proto/U7m0HnNWwKcZakiTlvs2xr/Wireframe-Example?node-id=0-1&t=qmyFBSCaSR7sL4gN-1

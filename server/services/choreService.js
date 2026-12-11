@@ -1,6 +1,8 @@
 const { randomUUID } = require('node:crypto');
 const { getPool } = require('../db');
 
+const CHORE_COMPLETION_POINTS = 10;
+
 class ChoreServiceError extends Error {
   constructor(status, message) {
     super(message);
@@ -219,8 +221,94 @@ async function getChoreInstanceDetails(userId, householdId, instanceId) {
   };
 }
 
+async function setChoreInstanceCompletion(
+  userId,
+  householdId,
+  instanceId,
+  completed,
+) {
+  const client = await getPool().connect();
+
+  try {
+    await client.query('BEGIN');
+
+    const {
+      rows: [instance],
+    } = await client.query(
+      `SELECT assignee_id, status, completed_at, completion_points
+       FROM chore_instances
+       WHERE id = $1
+         AND chore_id IN (SELECT id FROM chores WHERE household_id = $2)
+       FOR UPDATE`,
+      [instanceId, householdId],
+    );
+    const {
+      rows: [member],
+    } = await client.query(
+      'SELECT household_id FROM users WHERE id = $1 FOR UPDATE',
+      [userId],
+    );
+
+    if (!member) {
+      throw new ChoreServiceError(401, 'Authentication is required.');
+    }
+    if (member.household_id !== householdId) {
+      throw new ChoreServiceError(
+        403,
+        'You are not a member of this household.',
+      );
+    }
+    if (!instance) {
+      throw new ChoreServiceError(404, 'Chore not found.');
+    }
+    if (instance.assignee_id !== userId) {
+      throw new ChoreServiceError(
+        403,
+        'Only the assigned roommate can update this chore.',
+      );
+    }
+
+    const wasCompleted =
+      instance.completed_at !== null ||
+      ['complete', 'completed'].includes(instance.status);
+    let status = completed ? 'complete' : instance.status;
+
+    if (completed !== wasCompleted) {
+      if (!completed) {
+        status = 'assigned';
+      }
+      const points = completed ? CHORE_COMPLETION_POINTS : 0;
+      const adjustment = points - instance.completion_points;
+
+      await client.query(
+        `UPDATE chore_instances
+         SET status = $2,
+             completed_at = CASE WHEN $3::boolean THEN NOW() ELSE NULL END,
+             completion_points = $4
+         WHERE id = $1`,
+        [instanceId, status, completed, points],
+      );
+      if (adjustment !== 0) {
+        await client.query(
+          'UPDATE users SET score = score + $2 WHERE id = $1',
+          [instance.assignee_id, adjustment],
+        );
+      }
+    }
+
+    await client.query('COMMIT');
+    return { status };
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 module.exports = {
   ChoreServiceError,
   createChore,
   getChoreInstanceDetails,
+  setChoreInstanceCompletion,
 };
