@@ -36,25 +36,6 @@
   max-width: 460px;
 }
 
-.invite-form {
-  display: grid;
-  gap: 10px;
-  margin-top: 34px;
-  text-align: left;
-}
-
-.invite-form label {
-  font-weight: 700;
-}
-.invite-form input {
-  width: 100%;
-}
-
-.invite-form .primary-button {
-  margin-top: 8px;
-  width: 100%;
-}
-
 .form-error {
   color: #a84343;
   font-size: 0.92rem;
@@ -83,9 +64,6 @@
 
 .no-household-content .divider {
   margin: 30px 0;
-}
-.no-household-content .secondary-button {
-  width: 100%;
 }
 
 @media (max-width: 760px) {

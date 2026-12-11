@@ -1,0 +1,10 @@
+.host {
+  display: flex;
+  justify-content: center;
+  min-height: 40px;
+  width: 100%;
+}
+
+.host > div {
+  width: 100%;
+}
