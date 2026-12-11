@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ProfileHeader from '../components/profile/ProfileHeader';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
@@ -8,16 +9,6 @@ import {
   updateNotificationPreferences,
 } from '../services/notifications';
 import { getProfile, updateProfile } from '../services/profile';
-
-function getInitials(name = '') {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .map((word) => word[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-}
 
 function formatMonthAndYear(dateValue) {
   if (!dateValue) {
@@ -228,27 +219,7 @@ function ProfilePage() {
       <section className="app-card profile-card">
         <Navbar />
 
-        <section className="profile-hero">
-          <div className="profile-avatar">{getInitials(profile.name)}</div>
-
-          <div>
-            <p className="eyebrow">YOUR PROFILE</p>
-            <h1 className="profile-name">{profile.name}</h1>
-            <p className="page-subtitle">
-              {profile.household
-                ? `Member of ${profile.household.name}`
-                : 'Not currently in a household'}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className="secondary-button profile-edit-button"
-            onClick={startEditing}
-          >
-            Edit profile
-          </button>
-        </section>
+        <ProfileHeader profile={profile} onEdit={startEditing} />
 
         {error && <p className="form-error">{error}</p>}
 

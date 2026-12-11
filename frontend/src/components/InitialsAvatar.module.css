@@ -1,0 +1,22 @@
+.avatar {
+  align-items: center;
+  background: var(--mint);
+  border-radius: 50%;
+  color: var(--green);
+  display: flex;
+  font-weight: 800;
+  justify-content: center;
+}
+
+.small {
+  font-size: 0.78rem;
+  height: 38px;
+  width: 38px;
+}
+
+.large {
+  flex: 0 0 auto;
+  font-size: 1.35rem;
+  height: 76px;
+  width: 76px;
+}

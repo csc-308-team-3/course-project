@@ -1,0 +1,42 @@
+.profileHero {
+  align-items: center;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  margin: 48px 0 36px;
+}
+
+.profileName {
+  color: var(--text);
+  font-family: Georgia, serif;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 1;
+  margin: 0 0 8px;
+}
+
+.profileHero :global(.page-subtitle) {
+  margin: 0;
+}
+
+.profileEditButton {
+  padding: 11px 15px;
+  width: auto;
+}
+
+@media (max-width: 760px) {
+  .profileHero {
+    align-items: flex-start;
+    grid-template-columns: auto 1fr;
+  }
+
+  .profileEditButton {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .profileHero {
+    grid-template-columns: 1fr;
+  }
+}

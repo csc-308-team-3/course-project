@@ -128,9 +128,6 @@
   .status-select {
     width: 100%;
   }
-  .profile-hero {
-    align-items: flex-start;
-  }
   .profile-detail {
     align-items: flex-start;
     flex-direction: column;
