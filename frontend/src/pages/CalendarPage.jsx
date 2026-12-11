@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import CalendarDay from '../components/calendar/CalendarDay';
 import CalendarToolbar from '../components/calendar/CalendarToolbar';
 import HouseholdHeading from '../components/HouseholdHeading';
 import Navbar from '../components/Navbar';
@@ -179,33 +179,13 @@ function CalendarPage() {
                 ),
               )}
 
-              {calendarDays.map((day, index) =>
-                day ? (
-                  <article
-                    className={`calendar-day${day.isToday ? ' calendar-day-today' : ''}`}
-                    key={day.date}
-                  >
-                    <strong>{day.dayNumber}</strong>
-
-                    <div className="calendar-chore-list">
-                      {(choresByDate[day.date] ?? []).map((chore) => (
-                        <Link
-                          className="calendar-chore"
-                          key={chore.id}
-                          to={`/chores/${chore.id}`}
-                        >
-                          {chore.title}
-                        </Link>
-                      ))}
-                    </div>
-                  </article>
-                ) : (
-                  <div
-                    className="calendar-day calendar-day-empty"
-                    key={`empty-${index}`}
-                  />
-                ),
-              )}
+              {calendarDays.map((day, index) => (
+                <CalendarDay
+                  key={day?.date ?? `empty-${index}`}
+                  day={day}
+                  chores={day ? (choresByDate[day.date] ?? []) : []}
+                />
+              ))}
             </div>
           )}
         </section>
