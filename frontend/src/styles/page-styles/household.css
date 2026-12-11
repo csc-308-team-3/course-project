@@ -100,6 +100,100 @@
   padding-top: 28px;
 }
 
+.rotation-panel {
+  background: #f5f7f4;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  margin-top: 22px;
+  padding: 22px;
+}
+
+.rotation-panel-heading h2 {
+  color: var(--text);
+  font-family: Georgia, serif;
+  font-size: 1.45rem;
+  margin: 0 0 8px;
+}
+
+.rotation-panel-heading p:last-child {
+  color: var(--muted-text);
+  margin: 0;
+}
+
+.rotation-form {
+  margin-top: 18px;
+}
+
+.rotation-form fieldset {
+  border: 0;
+  display: grid;
+  gap: 10px 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+}
+
+.rotation-form label {
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.rotation-form input {
+  margin: 0;
+  width: 100%;
+}
+
+.rotation-form .small-primary-button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 6px;
+  width: auto;
+}
+
+.rotation-result {
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 18px;
+}
+
+.rotation-result-summary {
+  color: var(--text);
+  font-weight: 800;
+  margin: 0;
+}
+
+.rotation-assignment-list {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.rotation-assignment-list li {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.rotation-assignment-list strong {
+  color: var(--text);
+}
+
+.rotation-assignment-list span,
+.rotation-skipped-message {
+  color: var(--muted-text);
+}
+
+.rotation-skipped-message {
+  margin: 14px 0 0;
+}
+
 .section-heading {
   gap: 24px;
 }
@@ -194,6 +288,10 @@
   display: flex;
   gap: 10px;
   padding: 12px;
+}
+
+.task-card + .task-card {
+  margin-top: 12px;
 }
 
 .task-card-link {
@@ -327,4 +425,15 @@
 .chore-swap-response-actions .small-primary-button:hover {
   box-shadow: 0 8px 16px rgba(52, 124, 97, 0.24);
   transform: translateY(-2px);
+}
+
+@media (max-width: 600px) {
+  .rotation-form fieldset {
+    grid-template-columns: 1fr;
+  }
+
+  .rotation-assignment-list li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }

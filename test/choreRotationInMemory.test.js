@@ -10,7 +10,7 @@ const {
 } = require('../server/services/choreRotationService');
 
 describe('chore rotation with an in-memory database', () => {
-  test('creates alphabetical default rotations without duplicates', async () => {
+  test('creates alphabetical rotations without duplicates and keeps due time', async () => {
     const database = newDb();
 
     database.public.registerFunction({
@@ -63,6 +63,7 @@ describe('chore rotation with an in-memory database', () => {
         chore_id uuid NOT NULL,
         assignee_id uuid NOT NULL,
         due_date date NOT NULL,
+        due_time time NOT NULL,
         status text NOT NULL
       )
     `);
@@ -110,6 +111,20 @@ describe('chore rotation with an in-memory database', () => {
       [choreId, householdId, 'Wash dishes', 'weekly', '2026-10-12'],
     );
 
+    // Represents the first chore instance created by the Add Chore flow.
+    await pool.query(
+      `INSERT INTO chore_instances (
+        id,
+        chore_id,
+        assignee_id,
+        due_date,
+        due_time,
+        status
+      )
+      VALUES ($1, $2, $3, $4, $5, 'assigned')`,
+      [randomUUID(), choreId, chrisId, '2026-10-12', '18:30'],
+    );
+
     getPool.mockReturnValue(pool);
 
     const firstResult = await generateChoreRotations(chrisId, householdId, {
@@ -117,21 +132,34 @@ describe('chore rotation with an in-memory database', () => {
       endDate: '2026-10-26',
     });
 
-    expect(firstResult.generatedCount).toBe(3);
+    expect(firstResult.generatedCount).toBe(2);
     expect(firstResult.skippedChores).toEqual([]);
 
     const assignments = await pool.query(`
       SELECT
         assignee_id AS "assigneeId",
-        TO_CHAR(due_date, 'YYYY-MM-DD') AS "dueDate"
+        TO_CHAR(due_date, 'YYYY-MM-DD') AS "dueDate",
+        due_time AS "dueTime"
       FROM chore_instances
       ORDER BY due_date
     `);
 
     expect(assignments.rows).toEqual([
-      { assigneeId: chrisId, dueDate: '2026-10-12' },
-      { assigneeId: garyId, dueDate: '2026-10-19' },
-      { assigneeId: chrisId, dueDate: '2026-10-26' },
+      {
+        assigneeId: chrisId,
+        dueDate: '2026-10-12',
+        dueTime: '18:30:00',
+      },
+      {
+        assigneeId: garyId,
+        dueDate: '2026-10-19',
+        dueTime: '18:30:00',
+      },
+      {
+        assigneeId: chrisId,
+        dueDate: '2026-10-26',
+        dueTime: '18:30:00',
+      },
     ]);
 
     const secondResult = await generateChoreRotations(chrisId, householdId, {
