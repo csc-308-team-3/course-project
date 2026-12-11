@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import ProfileHeader from '../components/profile/ProfileHeader';
 import AccountDetails from '../components/profile/AccountDetails';
 import ProfileEditForm from '../components/profile/ProfileEditForm';
+import ConfirmationDialog from '../components/ConfirmationDialog';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
@@ -352,56 +353,29 @@ function ProfilePage() {
       </section>
 
       {isLeaveDialogOpen && (
-        <div className="leave-household-dialog-backdrop">
-          <section
-            className="leave-household-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="leave-household-dialog-title"
-          >
-            <h2 id="leave-household-dialog-title">
-              {isLastHouseholdMember ? 'Delete household?' : 'Leave household?'}
-            </h2>
-
-            <p>
-              {isLastHouseholdMember
-                ? `You are the only member of ${household?.name ?? 'this household'}. Leaving will permanently delete the household and its shared data. This cannot be undone.`
-                : `You will lose access to ${household?.name ?? 'this household'}, but the household will remain available to its other members.`}
-            </p>
-
-            {leaveHouseholdError && (
+        <ConfirmationDialog
+          title={
+            isLastHouseholdMember ? 'Delete household?' : 'Leave household?'
+          }
+          cancelLabel="Cancel"
+          confirmLabel={
+            isLastHouseholdMember ? 'Delete household' : 'Leave household'
+          }
+          pendingLabel="Leaving..."
+          pending={isLeavingHousehold}
+          destructive={isLastHouseholdMember}
+          onCancel={closeLeaveHouseholdDialog}
+          onConfirm={confirmLeaveHousehold}
+          error={
+            leaveHouseholdError && (
               <p className="form-error">{leaveHouseholdError}</p>
-            )}
-
-            <div className="leave-household-dialog-actions">
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={closeLeaveHouseholdDialog}
-                disabled={isLeavingHousehold}
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                className={
-                  isLastHouseholdMember
-                    ? 'small-primary-button leave-household-confirm-delete-button'
-                    : 'small-primary-button'
-                }
-                onClick={confirmLeaveHousehold}
-                disabled={isLeavingHousehold}
-              >
-                {isLeavingHousehold
-                  ? 'Leaving...'
-                  : isLastHouseholdMember
-                    ? 'Delete household'
-                    : 'Leave household'}
-              </button>
-            </div>
-          </section>
-        </div>
+            )
+          }
+        >
+          {isLastHouseholdMember
+            ? `You are the only member of ${household?.name ?? 'this household'}. Leaving will permanently delete the household and its shared data. This cannot be undone.`
+            : `You will lose access to ${household?.name ?? 'this household'}, but the household will remain available to its other members.`}
+        </ConfirmationDialog>
       )}
     </main>
   );
