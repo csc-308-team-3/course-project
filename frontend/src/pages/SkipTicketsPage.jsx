@@ -133,7 +133,10 @@ function SkipTicketsPage() {
 
           {dashboard && (
             <div className="tickets-grid">
-              <section className="ticket-balance-card" aria-label="Skip ticket balance">
+              <section
+                className="ticket-balance-card"
+                aria-label="Skip ticket balance"
+              >
                 <p className="eyebrow">YOUR BALANCE</p>
                 <strong>
                   {dashboard.ticketBalance}
@@ -146,8 +149,12 @@ function SkipTicketsPage() {
               <section className="tickets-rules-card">
                 <p className="eyebrow">HOW IT WORKS</p>
                 <ul>
-                  <li>Use one ticket only for an open chore assigned to you.</li>
-                  <li>Tickets are limited each cycle and cannot be transferred.</li>
+                  <li>
+                    Use one ticket only for an open chore assigned to you.
+                  </li>
+                  <li>
+                    Tickets are limited each cycle and cannot be transferred.
+                  </li>
                   <li>Disputes are visible to your household for review.</li>
                 </ul>
               </section>
@@ -155,14 +162,18 @@ function SkipTicketsPage() {
               <section className="tickets-action-card">
                 <h2>Use a skip ticket</h2>
                 {!hasEligibleChores ? (
-                  <p className="tickets-empty">No eligible chores are available to skip.</p>
+                  <p className="tickets-empty">
+                    No eligible chores are available to skip.
+                  </p>
                 ) : (
                   <form onSubmit={handleSkip}>
                     <label htmlFor="skip-chore">Assigned chore</label>
                     <select
                       id="skip-chore"
                       value={selectedChoreId}
-                      onChange={(event) => setSelectedChoreId(event.target.value)}
+                      onChange={(event) =>
+                        setSelectedChoreId(event.target.value)
+                      }
                     >
                       <option value="">Choose a chore</option>
                       {dashboard.eligibleChores.map((chore) => (
@@ -181,21 +192,27 @@ function SkipTicketsPage() {
                   </form>
                 )}
                 {dashboard.ticketBalance === 0 && (
-                  <p className="tickets-empty">You have no skip tickets left this cycle.</p>
+                  <p className="tickets-empty">
+                    You have no skip tickets left this cycle.
+                  </p>
                 )}
               </section>
 
               <section className="tickets-action-card">
                 <h2>Dispute an assignment</h2>
                 {!hasEligibleChores ? (
-                  <p className="tickets-empty">No open chores are available to dispute.</p>
+                  <p className="tickets-empty">
+                    No open chores are available to dispute.
+                  </p>
                 ) : (
                   <form onSubmit={handleDispute}>
                     <label htmlFor="dispute-chore">Assigned chore</label>
                     <select
                       id="dispute-chore"
                       value={selectedChoreId}
-                      onChange={(event) => setSelectedChoreId(event.target.value)}
+                      onChange={(event) =>
+                        setSelectedChoreId(event.target.value)
+                      }
                     >
                       <option value="">Choose a chore</option>
                       {dashboard.eligibleChores.map((chore) => (
@@ -204,7 +221,9 @@ function SkipTicketsPage() {
                         </option>
                       ))}
                     </select>
-                    <label htmlFor="dispute-reason">Why should this be reviewed?</label>
+                    <label htmlFor="dispute-reason">
+                      Why should this be reviewed?
+                    </label>
                     <textarea
                       id="dispute-reason"
                       maxLength="500"
@@ -230,7 +249,9 @@ function SkipTicketsPage() {
                   <h2>Review status</h2>
                 </div>
                 {dashboard.disputes.length === 0 ? (
-                  <p className="tickets-empty">You have not submitted any disputes.</p>
+                  <p className="tickets-empty">
+                    You have not submitted any disputes.
+                  </p>
                 ) : (
                   <ul className="dispute-list">
                     {dashboard.disputes.map((dispute) => (

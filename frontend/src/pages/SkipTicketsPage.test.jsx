@@ -56,20 +56,24 @@ beforeEach(() => {
   context.auth = { user: { id: 'user-1', householdId: HOUSEHOLD_ID } };
   context.household = { household: { id: HOUSEHOLD_ID, name: 'Home' } };
   ticketService.getSkipTicketDashboard.mockResolvedValue(dashboard());
-  ticketService.useSkipTicket.mockResolvedValue(dashboard({
-    ticketBalance: 1,
-    eligibleChores: [],
-  }));
-  ticketService.submitDispute.mockResolvedValue(dashboard({
-    disputes: [
-      {
-        id: 'dispute-1',
-        choreTitle: 'Kitchen cleanup',
-        reason: 'I was not assigned this week.',
-        status: 'Pending review',
-      },
-    ],
-  }));
+  ticketService.useSkipTicket.mockResolvedValue(
+    dashboard({
+      ticketBalance: 1,
+      eligibleChores: [],
+    }),
+  );
+  ticketService.submitDispute.mockResolvedValue(
+    dashboard({
+      disputes: [
+        {
+          id: 'dispute-1',
+          choreTitle: 'Kitchen cleanup',
+          reason: 'I was not assigned this week.',
+          status: 'Pending review',
+        },
+      ],
+    }),
+  );
 });
 
 test('shows the ticket balance, rules, and empty dispute status', async () => {
@@ -101,7 +105,10 @@ test('uses a ticket for the selected household chore', async () => {
   renderPage();
 
   await screen.findByText('2');
-  await user.selectOptions(screen.getAllByLabelText('Assigned chore')[0], 'chore-1');
+  await user.selectOptions(
+    screen.getAllByLabelText('Assigned chore')[0],
+    'chore-1',
+  );
   await user.click(screen.getByRole('button', { name: 'Use skip ticket' }));
 
   await waitFor(() => {
@@ -120,7 +127,10 @@ test('validates and submits a dispute with its pending status', async () => {
   renderPage();
 
   await screen.findByText('2');
-  await user.selectOptions(screen.getAllByLabelText('Assigned chore')[1], 'chore-1');
+  await user.selectOptions(
+    screen.getAllByLabelText('Assigned chore')[1],
+    'chore-1',
+  );
   await user.type(
     screen.getByLabelText('Why should this be reviewed?'),
     'I was not assigned this week.',

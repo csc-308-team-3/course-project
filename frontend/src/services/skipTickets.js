@@ -78,7 +78,9 @@ export async function submitDispute(householdId, { choreId, reason }) {
   const chore = dashboard.eligibleChores.find((item) => item.id === choreId);
 
   if (!chore) {
-    throw new Error('Choose one of your eligible chores before submitting a dispute.');
+    throw new Error(
+      'Choose one of your eligible chores before submitting a dispute.',
+    );
   }
 
   if (trimmedReason.length < 10) {

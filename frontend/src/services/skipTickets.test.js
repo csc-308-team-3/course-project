@@ -35,8 +35,12 @@ test('allows only the available number of concurrent ticket uses', async () => {
     useSkipTicket(householdId, 'mock-chore-bathroom'),
   ]);
 
-  expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(2);
-  expect(results.filter((result) => result.status === 'rejected')).toHaveLength(1);
+  expect(
+    results.filter((result) => result.status === 'fulfilled'),
+  ).toHaveLength(2);
+  expect(results.filter((result) => result.status === 'rejected')).toHaveLength(
+    1,
+  );
 
   const dashboard = await getSkipTicketDashboard(householdId);
   expect(dashboard.ticketBalance).toBe(0);
@@ -64,11 +68,7 @@ test('creates a pending dispute and transitions it to approved', async () => {
 
   expect(submitted.disputes[0].status).toBe('Pending review');
 
-  const reviewed = await transitionDispute(
-    householdId,
-    disputeId,
-    'Approved',
-  );
+  const reviewed = await transitionDispute(householdId, disputeId, 'Approved');
 
   expect(reviewed.disputes[0].status).toBe('Approved');
 });
