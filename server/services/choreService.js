@@ -1,7 +1,7 @@
 const { randomUUID } = require('node:crypto');
 const { getPool } = require('../db');
 
-const CHORE_COMPLETION_POINTS = 10;
+const { DEFAULT_COMPLETION_POINTS } = require('../utils/choreValidation');
 
 class ChoreServiceError extends Error {
   constructor(status, message) {
@@ -33,6 +33,7 @@ function formatTime(value) {
 
 async function createChore(userId, householdId, input) {
   const client = await getPool().connect();
+  const completionPoints = input.completionPoints ?? DEFAULT_COMPLETION_POINTS;
 
   try {
     await client.query('BEGIN');
@@ -74,9 +75,9 @@ async function createChore(userId, householdId, input) {
     await client.query(
       `INSERT INTO chores (
      id, household_id, title, category, instructions,
-     estimated_duration, recurrence_frequency, recurrence_start_date
+     estimated_duration, recurrence_frequency, recurrence_start_date, completion_points
    )
-   VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
       [
         choreId,
         householdId,
@@ -86,6 +87,7 @@ async function createChore(userId, householdId, input) {
         input.estimatedDuration,
         input.recurrenceFrequency,
         input.recurrenceStartDate,
+        completionPoints,
       ],
     );
 
@@ -149,6 +151,7 @@ async function createChore(userId, householdId, input) {
         category: input.category,
         instructions: input.instructions,
         estimatedDuration: input.estimatedDuration,
+        completionPoints,
         recurrenceFrequency: input.recurrenceFrequency,
         recurrenceStartDate: input.recurrenceStartDate,
       },
@@ -235,10 +238,12 @@ async function setChoreInstanceCompletion(
     const {
       rows: [instance],
     } = await client.query(
-      `SELECT assignee_id, status, completed_at, completion_points
+      `SELECT chore_instances.assignee_id, chore_instances.status,
+              chore_instances.completed_at, chore_instances.completion_points,
+              chores.completion_points AS award_points
        FROM chore_instances
-       WHERE id = $1
-         AND chore_id IN (SELECT id FROM chores WHERE household_id = $2)
+       JOIN chores ON chores.id = chore_instances.chore_id
+       WHERE chore_instances.id = $1 AND chores.household_id = $2
        FOR UPDATE`,
       [instanceId, householdId],
     );
@@ -277,7 +282,7 @@ async function setChoreInstanceCompletion(
       if (!completed) {
         status = 'assigned';
       }
-      const points = completed ? CHORE_COMPLETION_POINTS : 0;
+      const points = completed ? instance.award_points : 0;
       const adjustment = points - instance.completion_points;
 
       await client.query(

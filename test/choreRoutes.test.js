@@ -161,12 +161,27 @@ test('returns 201 for a valid authenticated creation request', async () => {
 
   expect(response.status).toBe(201);
   expect(await response.json()).toEqual(result);
-  expect(choreService.createChore).toHaveBeenCalledWith(
-    USER_ID,
-    HOUSEHOLD_ID,
-    body,
-  );
+  expect(choreService.createChore).toHaveBeenCalledWith(USER_ID, HOUSEHOLD_ID, {
+    ...body,
+    completionPoints: 10,
+  });
 });
+
+test.each([9, 101, 10.5, '50', null])(
+  'rejects invalid completion points %p',
+  async (completionPoints) => {
+    authenticatedUser = { id: USER_ID };
+    const response = await postChore(HOUSEHOLD_ID, {
+      ...body,
+      completionPoints,
+    });
+    expect(response.status).toBe(400);
+    expect((await response.json()).details).toContain(
+      'completionPoints must be an integer between 10 and 100.',
+    );
+    expect(choreService.createChore).not.toHaveBeenCalled();
+  },
+);
 
 test('returns validation errors through the HTTP endpoint', async () => {
   authenticatedUser = { id: USER_ID };

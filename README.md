@@ -93,6 +93,7 @@ Example request:
   "category": "Kitchen",
   "instructions": "Wash and put away the dishes.",
   "estimatedDuration": 15,
+  "completionPoints": 10,
   "assigneeId": "33333333-3333-3333-3333-333333333333",
   "dueDate": "2026-10-30",
   "dueTime": "18:30",
@@ -116,17 +117,20 @@ migration, which adds category and recurrence_start_date.
 
 ### Chore completion
 
-Apply `server/migrations/chore-completion-points.sql` to existing databases
-before deploying the completion endpoint.
+Apply `server/migrations/chore-completion-points.sql` and
+`server/migrations/chore-configurable-points.sql` to existing databases before
+deploying the completion endpoint.
 
 `PATCH /api/households/:householdId/chore-instances/:instanceId/completion`
 accepts `{ "completed": true }` to complete a chore or
 `{ "completed": false }` to undo completion. Only the assigned roommate can
 make the change. A successful response returns the chore's current `status`.
 
-Completing an assignment earns 10 leaderboard points. Undoing completion
-reverses the points recorded for that instance. The migration leaves existing
-scores and previously completed chores as they are.
+Choose the award in Add Chore, or send `completionPoints` when creating a chore
+through the API. The value defaults to 10 and accepts whole numbers from 10 through 100.
+Completing an assignment earns the configured award. Undo reverses the amount
+recorded for that assignment. The migrations preserve existing scores and
+previously completed chores.
 
 ## Figma Storyboard Link
 

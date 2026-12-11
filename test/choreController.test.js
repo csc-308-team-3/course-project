@@ -82,11 +82,10 @@ test('returns 201 and passes normalized input to the service', async () => {
 
   await createChore(createRequest(body), response);
 
-  expect(choreService.createChore).toHaveBeenCalledWith(
-    USER_ID,
-    HOUSEHOLD_ID,
-    validBody(),
-  );
+  expect(choreService.createChore).toHaveBeenCalledWith(USER_ID, HOUSEHOLD_ID, {
+    ...validBody(),
+    completionPoints: 10,
+  });
   expect(response.status).toHaveBeenCalledWith(201);
   expect(response.json).toHaveBeenCalledWith(result);
 });
@@ -107,7 +106,7 @@ test.each(['daily', 'weekly', 'monthly'])(
     expect(choreService.createChore).toHaveBeenCalledWith(
       USER_ID,
       HOUSEHOLD_ID,
-      body,
+      { ...body, completionPoints: 10 },
     );
     expect(response.status).toHaveBeenCalledWith(201);
   },

@@ -19,6 +19,7 @@ CREATE TABLE chores (
   title TEXT NOT NULL,
   instructions TEXT NOT NULL,
   estimated_duration INTEGER NOT NULL CHECK (estimated_duration > 0),
+  completion_points INTEGER NOT NULL DEFAULT 10 CHECK (completion_points BETWEEN 10 AND 100),
   recurrence_frequency TEXT NOT NULL
 );
 

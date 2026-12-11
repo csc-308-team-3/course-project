@@ -51,6 +51,7 @@ CREATE TABLE chores (
   category text,
   instructions text NOT NULL,
   estimated_duration integer NOT NULL CHECK (estimated_duration > 0),
+  completion_points integer NOT NULL DEFAULT 10,
   recurrence_frequency text NOT NULL,
   recurrence_start_date date
 );
@@ -152,6 +153,35 @@ test('undoes an older completion without subtracting unawarded points', async ()
   expect(rows[0].score).toBe(0);
 });
 
+test('awards the configured points and reverses the amount actually awarded', async () => {
+  const { chore, instance } = await createChore(CREATOR_ID, HOUSEHOLD_ID, {
+    ...validInput,
+    completionPoints: 100,
+  });
+  const setCompletion = (completed) =>
+    setChoreInstanceCompletion(
+      ASSIGNEE_ID,
+      HOUSEHOLD_ID,
+      instance.id,
+      completed,
+    );
+  const getScore = async () =>
+    (await pool.query('SELECT score FROM users WHERE id = $1', [ASSIGNEE_ID]))
+      .rows[0].score;
+
+  expect(chore.completionPoints).toBe(100);
+  await setCompletion(true);
+  expect(await getScore()).toBe(100);
+
+  await pool.query('UPDATE chores SET completion_points = 25 WHERE id = $1', [
+    chore.id,
+  ]);
+  await setCompletion(false);
+  expect(await getScore()).toBe(0);
+  await setCompletion(true);
+  expect(await getScore()).toBe(25);
+});
+
 test('rejects completion by a different household member', async () => {
   const { instance } = await createChore(CREATOR_ID, HOUSEHOLD_ID, validInput);
   await expect(
@@ -176,6 +206,7 @@ test('rolls back the completion write if the score write fails', async () => {
           status: 'assigned',
           completed_at: null,
           completion_points: 0,
+          award_points: 10,
         },
       ],
     })

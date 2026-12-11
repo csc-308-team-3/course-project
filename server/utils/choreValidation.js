@@ -1,6 +1,8 @@
 const { isValidUuid } = require('./householdValidation');
 const { isValidIsoDate } = require('./week');
 
+const DEFAULT_COMPLETION_POINTS = 10;
+
 function validateCreateChore(body) {
   const errors = [];
   const value = {};
@@ -39,6 +41,19 @@ function validateCreateChore(body) {
     errors.push('estimatedDuration must be a positive integer in minutes.');
   }
 
+  value.completionPoints =
+    body?.completionPoints === undefined
+      ? DEFAULT_COMPLETION_POINTS
+      : body.completionPoints;
+
+  if (
+    !Number.isInteger(value.completionPoints) ||
+    value.completionPoints < 10 ||
+    value.completionPoints > 100
+  ) {
+    errors.push('completionPoints must be an integer between 10 and 100.');
+  }
+
   value.dueTime = body?.dueTime;
 
   if (
@@ -71,4 +86,4 @@ function validateCreateChore(body) {
   return { errors, value };
 }
 
-module.exports = { validateCreateChore };
+module.exports = { DEFAULT_COMPLETION_POINTS, validateCreateChore };
