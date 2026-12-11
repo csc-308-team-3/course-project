@@ -52,7 +52,7 @@ export async function getSkipTicketDashboard(householdId) {
   return cloneDashboard(dashboardFor(householdId));
 }
 
-export async function useSkipTicket(householdId, choreId) {
+export async function applySkipTicket(householdId, choreId) {
   const dashboard = dashboardFor(householdId);
   const chore = dashboard.eligibleChores.find((item) => item.id === choreId);
 

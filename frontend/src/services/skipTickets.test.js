@@ -1,9 +1,9 @@
 import { beforeEach, expect, test } from 'vitest';
 import {
+  applySkipTicket,
   getSkipTicketDashboard,
   submitDispute,
   transitionDispute,
-  useSkipTicket,
 } from './skipTickets';
 
 let householdNumber = 0;
@@ -15,8 +15,8 @@ beforeEach(() => {
 });
 
 test('enforces the ticket limit after tickets are used', async () => {
-  await useSkipTicket(householdId, 'mock-chore-kitchen');
-  const afterSecondTicket = await useSkipTicket(
+  await applySkipTicket(householdId, 'mock-chore-kitchen');
+  const afterSecondTicket = await applySkipTicket(
     householdId,
     'mock-chore-trash',
   );
@@ -24,15 +24,15 @@ test('enforces the ticket limit after tickets are used', async () => {
   expect(afterSecondTicket.ticketBalance).toBe(0);
 
   await expect(
-    useSkipTicket(householdId, 'mock-chore-bathroom'),
+    applySkipTicket(householdId, 'mock-chore-bathroom'),
   ).rejects.toThrow('You have no skip tickets left this cycle.');
 });
 
 test('allows only the available number of concurrent ticket uses', async () => {
   const results = await Promise.allSettled([
-    useSkipTicket(householdId, 'mock-chore-kitchen'),
-    useSkipTicket(householdId, 'mock-chore-trash'),
-    useSkipTicket(householdId, 'mock-chore-bathroom'),
+    applySkipTicket(householdId, 'mock-chore-kitchen'),
+    applySkipTicket(householdId, 'mock-chore-trash'),
+    applySkipTicket(householdId, 'mock-chore-bathroom'),
   ]);
 
   expect(
@@ -48,7 +48,7 @@ test('allows only the available number of concurrent ticket uses', async () => {
 });
 
 test('keeps ticket balances isolated by household', async () => {
-  await useSkipTicket(householdId, 'mock-chore-kitchen');
+  await applySkipTicket(householdId, 'mock-chore-kitchen');
   const anotherHousehold = `other-${householdId}`;
 
   const ownDashboard = await getSkipTicketDashboard(householdId);

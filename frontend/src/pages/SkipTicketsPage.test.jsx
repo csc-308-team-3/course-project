@@ -10,9 +10,9 @@ const context = vi.hoisted(() => ({
 }));
 
 const ticketService = vi.hoisted(() => ({
+  applySkipTicket: vi.fn(),
   getSkipTicketDashboard: vi.fn(),
   submitDispute: vi.fn(),
-  useSkipTicket: vi.fn(),
 }));
 
 vi.mock('../components/Navbar', () => ({
@@ -56,7 +56,7 @@ beforeEach(() => {
   context.auth = { user: { id: 'user-1', householdId: HOUSEHOLD_ID } };
   context.household = { household: { id: HOUSEHOLD_ID, name: 'Home' } };
   ticketService.getSkipTicketDashboard.mockResolvedValue(dashboard());
-  ticketService.useSkipTicket.mockResolvedValue(
+  ticketService.applySkipTicket.mockResolvedValue(
     dashboard({
       ticketBalance: 1,
       eligibleChores: [],
@@ -97,7 +97,7 @@ test('requires a selected chore before a skip ticket can be used', async () => {
   expect(
     screen.getByText('Choose a chore before using a skip ticket.'),
   ).toBeInTheDocument();
-  expect(ticketService.useSkipTicket).not.toHaveBeenCalled();
+  expect(ticketService.applySkipTicket).not.toHaveBeenCalled();
 });
 
 test('uses a ticket for the selected household chore', async () => {
@@ -112,7 +112,7 @@ test('uses a ticket for the selected household chore', async () => {
   await user.click(screen.getByRole('button', { name: 'Use skip ticket' }));
 
   await waitFor(() => {
-    expect(ticketService.useSkipTicket).toHaveBeenCalledWith(
+    expect(ticketService.applySkipTicket).toHaveBeenCalledWith(
       HOUSEHOLD_ID,
       'chore-1',
     );

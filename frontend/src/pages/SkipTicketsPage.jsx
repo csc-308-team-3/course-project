@@ -3,9 +3,9 @@ import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
 import {
+  applySkipTicket,
   getSkipTicketDashboard,
   submitDispute,
-  useSkipTicket,
 } from '../services/skipTickets';
 
 function SkipTicketsPage() {
@@ -52,7 +52,7 @@ function SkipTicketsPage() {
     setIsSubmitting(true);
 
     try {
-      const data = await useSkipTicket(householdId, selectedChoreId);
+      const data = await applySkipTicket(householdId, selectedChoreId);
       setDashboard(data);
       setSelectedChoreId('');
       setNotice('Your skip ticket was applied to the selected chore.');
