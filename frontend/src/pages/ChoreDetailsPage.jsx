@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import ChoreDetailsSwapAction from '../components/chores/ChoreDetailsSwapAction';
 import Navbar from '../components/Navbar';
 import PageDecorations from '../components/PageDecorations';
 import { useAuth } from '../context/AuthContext';
@@ -207,16 +208,25 @@ function ChoreDetailsPage() {
           </section>
 
           {chore.instanceId === instanceId && user?.id === chore.assigneeId && (
-            <button
-              type="button"
-              className="primary-button chore-completion-button"
-              disabled={isUpdating}
-              onClick={toggleCompletion}
-            >
-              {chore.status === 'complete'
-                ? 'Undo completion'
-                : 'Mark complete'}
-            </button>
+            <div className="chore-details-actions">
+              <button
+                type="button"
+                className="primary-button chore-completion-button"
+                disabled={isUpdating}
+                onClick={toggleCompletion}
+              >
+                {chore.status === 'complete'
+                  ? 'Undo completion'
+                  : 'Mark complete'}
+              </button>
+              {chore.status !== 'complete' && !isUpdating && (
+                <ChoreDetailsSwapAction
+                  key={`${householdId}:${instanceId}:${user.id}`}
+                  householdId={householdId}
+                  chore={chore}
+                />
+              )}
+            </div>
           )}
 
           {completionError && (

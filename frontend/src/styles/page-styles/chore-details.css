@@ -17,6 +17,13 @@
   margin-bottom: 28px;
 }
 
+.chore-details-actions {
+  align-items: center;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+}
+
 .chore-meta {
   display: grid;
   gap: 14px;

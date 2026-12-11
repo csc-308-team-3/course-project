@@ -1,0 +1,9 @@
+.link:global(.small-primary-button) {
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+}
+
+.status {
+  color: var(--muted-text);
+}
