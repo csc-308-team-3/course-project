@@ -17,6 +17,20 @@
   margin-bottom: 28px;
 }
 
+.chore-assignee-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  margin: 12px 0 30px;
+}
+
+.chore-assignee-row .page-subtitle {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .chore-meta {
   display: grid;
   gap: 14px;

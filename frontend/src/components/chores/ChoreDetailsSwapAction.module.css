@@ -1,0 +1,12 @@
+.link,
+.status {
+  margin-inline-start: auto;
+}
+
+.link {
+  text-decoration: none;
+}
+
+.status {
+  color: var(--muted-text);
+}

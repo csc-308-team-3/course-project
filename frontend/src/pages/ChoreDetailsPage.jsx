@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import ChoreDetailsSwapAction from '../components/chores/ChoreDetailsSwapAction';
 import Navbar from '../components/Navbar';
 import PageDecorations from '../components/PageDecorations';
 import { useAuth } from '../context/AuthContext';
@@ -160,7 +161,19 @@ function ChoreDetailsPage() {
 
           <p className="eyebrow">CHORE DETAILS</p>
           <h1 className="page-title">{chore.title}</h1>
-          <p className="page-subtitle">Assigned to {chore.assigneeName}</p>
+          <div className="chore-assignee-row">
+            <p className="page-subtitle">Assigned to {chore.assigneeName}</p>
+            {chore.instanceId === instanceId &&
+              user?.id === chore.assigneeId &&
+              chore.status !== 'complete' &&
+              !isUpdating && (
+                <ChoreDetailsSwapAction
+                  key={`${householdId}:${instanceId}:${user.id}`}
+                  householdId={householdId}
+                  chore={chore}
+                />
+              )}
+          </div>
 
           <section className="chore-meta" aria-label="Chore information">
             <div className="detail-row">
