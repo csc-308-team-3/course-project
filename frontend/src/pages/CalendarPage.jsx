@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import CalendarDay from '../components/calendar/CalendarDay';
+import CalendarGrid from '../components/calendar/CalendarGrid';
 import CalendarToolbar from '../components/calendar/CalendarToolbar';
 import HouseholdHeading from '../components/HouseholdHeading';
 import Navbar from '../components/Navbar';
@@ -170,23 +170,7 @@ function CalendarPage() {
           {calendarError && <p>{calendarError}</p>}
 
           {!calendarLoading && !calendarError && (
-            <div className="calendar-grid">
-              {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(
-                (dayName) => (
-                  <p className="calendar-day-name" key={dayName}>
-                    {dayName}
-                  </p>
-                ),
-              )}
-
-              {calendarDays.map((day, index) => (
-                <CalendarDay
-                  key={day?.date ?? `empty-${index}`}
-                  day={day}
-                  chores={day ? (choresByDate[day.date] ?? []) : []}
-                />
-              ))}
-            </div>
+            <CalendarGrid days={calendarDays} choresByDate={choresByDate} />
           )}
         </section>
       </section>
