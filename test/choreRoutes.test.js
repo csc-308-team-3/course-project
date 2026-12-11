@@ -5,6 +5,7 @@ jest.mock('../server/services/choreService', () => {
     ...actual,
     createChore: jest.fn(),
     getChoreInstanceDetails: jest.fn(),
+    setChoreInstanceCompletion: jest.fn(),
   };
 });
 
@@ -84,6 +85,47 @@ function getChoreDetails(householdId = HOUSEHOLD_ID, instanceId = INSTANCE_ID) {
     `${baseUrl}/api/households/${householdId}/chore-instances/${instanceId}`,
   );
 }
+
+function patchCompletion(payload, instanceId = INSTANCE_ID) {
+  return fetch(
+    `${baseUrl}/api/households/${HOUSEHOLD_ID}/chore-instances/${instanceId}/completion`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+test('requires session authentication to update completion', async () => {
+  expect((await patchCompletion({ completed: true })).status).toBe(401);
+  expect(choreService.setChoreInstanceCompletion).not.toHaveBeenCalled();
+});
+
+test('validates the completion flag and instance ID before writing', async () => {
+  authenticatedUser = { id: USER_ID };
+  expect((await patchCompletion({ completed: 'true' })).status).toBe(400);
+  expect((await patchCompletion({ completed: true }, 'invalid')).status).toBe(
+    400,
+  );
+  expect(choreService.setChoreInstanceCompletion).not.toHaveBeenCalled();
+});
+
+test('passes the desired completion state through the authenticated route', async () => {
+  authenticatedUser = { id: USER_ID };
+  choreService.setChoreInstanceCompletion.mockResolvedValue({
+    status: 'assigned',
+  });
+  const response = await patchCompletion({ completed: false });
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ status: 'assigned' });
+  expect(choreService.setChoreInstanceCompletion).toHaveBeenCalledWith(
+    USER_ID,
+    HOUSEHOLD_ID,
+    INSTANCE_ID,
+    false,
+  );
+});
 
 test('rejects unauthenticated requests with 401', async () => {
   const response = await postChore();

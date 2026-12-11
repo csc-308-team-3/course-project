@@ -7,6 +7,7 @@ const { getPool } = require('../server/db');
 const {
   createChore,
   getChoreInstanceDetails,
+  setChoreInstanceCompletion,
 } = require('../server/services/choreService');
 
 const HOUSEHOLD_ID = '11111111-1111-1111-1111-111111111111';
@@ -39,7 +40,8 @@ beforeEach(async () => {
     CREATE TABLE users (
       id uuid PRIMARY KEY,
       household_id uuid,
-      name text NOT NULL
+      name text NOT NULL,
+      score integer NOT NULL DEFAULT 0 CHECK (score >= 0)
     );
 
 CREATE TABLE chores (
@@ -60,7 +62,8 @@ CREATE TABLE chores (
   due_date date NOT NULL,
   due_time time NOT NULL,
   status text NOT NULL,
-  completed_at timestamp with time zone
+  completed_at timestamp with time zone,
+  completion_points integer NOT NULL DEFAULT 0
 );
 
     CREATE TABLE chore_rotations (
@@ -83,6 +86,114 @@ CREATE TABLE chores (
 
 afterEach(async () => {
   await pool.end();
+});
+
+test('awards ten points once, reverses them once, and awards them again on recompletion', async () => {
+  const { instance } = await createChore(CREATOR_ID, HOUSEHOLD_ID, validInput);
+  const setCompletion = (completed) =>
+    setChoreInstanceCompletion(
+      ASSIGNEE_ID,
+      HOUSEHOLD_ID,
+      instance.id,
+      completed,
+    );
+  const getInstance = async () =>
+    (
+      await pool.query('SELECT * FROM chore_instances WHERE id = $1', [
+        instance.id,
+      ])
+    ).rows[0];
+  const readScores = async () =>
+    (await pool.query('SELECT id, score FROM users ORDER BY score DESC')).rows;
+  await pool.query('UPDATE users SET score = 5 WHERE id = $1', [CREATOR_ID]);
+
+  expect(await setCompletion(true)).toEqual({ status: 'complete' });
+  const completed = await getInstance();
+  expect(completed.completed_at).not.toBeNull();
+  expect(completed.completion_points).toBe(10);
+  await setCompletion(true);
+  expect((await getInstance()).completed_at).toEqual(completed.completed_at);
+  expect(await readScores()).toEqual([
+    { id: ASSIGNEE_ID, score: 10 },
+    { id: CREATOR_ID, score: 5 },
+  ]);
+
+  expect(await setCompletion(false)).toEqual({ status: 'assigned' });
+  await setCompletion(false);
+  expect(await getInstance()).toMatchObject({
+    completed_at: null,
+    completion_points: 0,
+  });
+  expect(await readScores()).toEqual([
+    { id: CREATOR_ID, score: 5 },
+    { id: ASSIGNEE_ID, score: 0 },
+  ]);
+
+  await setCompletion(true);
+  expect((await readScores())[0]).toMatchObject({
+    id: ASSIGNEE_ID,
+    score: 10,
+  });
+});
+
+test('undoes an older completion without subtracting unawarded points', async () => {
+  const { instance } = await createChore(CREATOR_ID, HOUSEHOLD_ID, validInput);
+  await pool.query(
+    "UPDATE chore_instances SET status = 'completed' WHERE id = $1",
+    [instance.id],
+  );
+
+  await expect(
+    setChoreInstanceCompletion(ASSIGNEE_ID, HOUSEHOLD_ID, instance.id, false),
+  ).resolves.toEqual({ status: 'assigned' });
+  const { rows } = await pool.query('SELECT score FROM users WHERE id = $1', [
+    ASSIGNEE_ID,
+  ]);
+  expect(rows[0].score).toBe(0);
+});
+
+test('rejects completion by a different household member', async () => {
+  const { instance } = await createChore(CREATOR_ID, HOUSEHOLD_ID, validInput);
+  await expect(
+    setChoreInstanceCompletion(CREATOR_ID, HOUSEHOLD_ID, instance.id, true),
+  ).rejects.toMatchObject({ status: 403 });
+  const { rows } = await pool.query(
+    'SELECT status, completion_points FROM chore_instances WHERE id = $1',
+    [instance.id],
+  );
+  expect(rows[0]).toEqual({ status: 'assigned', completion_points: 0 });
+});
+
+test('rolls back the completion write if the score write fails', async () => {
+  const failure = new Error('Score write failed');
+  const query = jest
+    .fn()
+    .mockResolvedValueOnce({})
+    .mockResolvedValueOnce({
+      rows: [
+        {
+          assignee_id: ASSIGNEE_ID,
+          status: 'assigned',
+          completed_at: null,
+          completion_points: 0,
+        },
+      ],
+    })
+    .mockResolvedValueOnce({ rows: [{ household_id: HOUSEHOLD_ID }] })
+    .mockResolvedValueOnce({})
+    .mockRejectedValueOnce(failure)
+    .mockResolvedValueOnce({});
+  const release = jest.fn();
+  getPool.mockReturnValue({ connect: async () => ({ query, release }) });
+
+  await expect(
+    setChoreInstanceCompletion(ASSIGNEE_ID, HOUSEHOLD_ID, CREATOR_ID, true),
+  ).rejects.toBe(failure);
+  expect(query.mock.calls[1][0]).toContain('FOR UPDATE');
+  expect(query.mock.calls[3][0]).toContain('UPDATE chore_instances');
+  expect(query.mock.calls[4][0]).toContain('UPDATE users');
+  expect(query).toHaveBeenLastCalledWith('ROLLBACK');
+  expect(release).toHaveBeenCalledTimes(1);
 });
 
 test('saves a one-time chore and its first assignment', async () => {
