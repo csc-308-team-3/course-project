@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import CalendarGrid from '../components/calendar/CalendarGrid';
+import CalendarToolbar from '../components/calendar/CalendarToolbar';
 import HouseholdHeading from '../components/HouseholdHeading';
 import Navbar from '../components/Navbar';
 import { useHousehold } from '../context/HouseholdContext';
@@ -156,87 +157,20 @@ function CalendarPage() {
         </HouseholdHeading>
 
         <section className="calendar-section">
-          <div className="calendar-toolbar">
-            <div className="calendar-month-controls">
-              <button
-                type="button"
-                className="calendar-arrow-button"
-                onClick={() => changeMonth(-1)}
-                aria-label="Show previous month"
-              >
-                ←
-              </button>
-
-              <h2>{monthTitle}</h2>
-
-              <button
-                type="button"
-                className="calendar-arrow-button"
-                onClick={() => changeMonth(1)}
-                aria-label="Show next month"
-              >
-                →
-              </button>
-            </div>
-
-            <label className="calendar-filter">
-              <span>Show</span>
-              <select
-                value={selectedRoommate}
-                onChange={(event) => setSelectedRoommate(event.target.value)}
-              >
-                <option value="">Everyone</option>
-                {roommateOptions.map((roommate) => (
-                  <option key={roommate.id} value={roommate.id}>
-                    {roommate.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          <CalendarToolbar
+            monthTitle={monthTitle}
+            roommateOptions={roommateOptions}
+            selectedRoommate={selectedRoommate}
+            onChangeMonth={changeMonth}
+            onChangeRoommate={setSelectedRoommate}
+          />
 
           {calendarLoading && <p>Loading calendar...</p>}
 
           {calendarError && <p>{calendarError}</p>}
 
           {!calendarLoading && !calendarError && (
-            <div className="calendar-grid">
-              {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(
-                (dayName) => (
-                  <p className="calendar-day-name" key={dayName}>
-                    {dayName}
-                  </p>
-                ),
-              )}
-
-              {calendarDays.map((day, index) =>
-                day ? (
-                  <article
-                    className={`calendar-day${day.isToday ? ' calendar-day-today' : ''}`}
-                    key={day.date}
-                  >
-                    <strong>{day.dayNumber}</strong>
-
-                    <div className="calendar-chore-list">
-                      {(choresByDate[day.date] ?? []).map((chore) => (
-                        <Link
-                          className="calendar-chore"
-                          key={chore.id}
-                          to={`/chores/${chore.id}`}
-                        >
-                          {chore.title}
-                        </Link>
-                      ))}
-                    </div>
-                  </article>
-                ) : (
-                  <div
-                    className="calendar-day calendar-day-empty"
-                    key={`empty-${index}`}
-                  />
-                ),
-              )}
-            </div>
+            <CalendarGrid days={calendarDays} choresByDate={choresByDate} />
           )}
         </section>
       </section>

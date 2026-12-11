@@ -1,0 +1,27 @@
+.grid {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  overflow: hidden;
+}
+
+.dayName {
+  background: #f5f7f4;
+  color: var(--muted-text);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin: 0;
+  padding: 13px 8px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px) {
+  .dayName {
+    font-size: 0.65rem;
+    padding: 10px 3px;
+  }
+}
