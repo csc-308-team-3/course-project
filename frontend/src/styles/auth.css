@@ -44,14 +44,3 @@
   font-weight: 800;
   margin: 0;
 }
-
-.google-signin {
-  display: flex;
-  justify-content: center;
-  min-height: 40px;
-  width: 100%;
-}
-
-.google-signin > div {
-  width: 100%;
-}
