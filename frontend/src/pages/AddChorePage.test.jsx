@@ -130,7 +130,35 @@ test('submits a one-time chore and navigates to its week', async () => {
     recurrenceFrequency: 'one-time',
     recurrenceStartDate: null,
     estimatedDuration: 15,
+    completionPoints: 10,
     dueTime: '18:30',
+  });
+});
+
+test('limits completion points to digits and accepts the maximum award', async () => {
+  fetchMock.mockResolvedValue(
+    jsonResponse({ chore: { id: 'new-chore' } }, 201),
+  );
+  const user = userEvent.setup();
+  renderPage();
+  await fillOneTimeChore(user);
+
+  const points = screen.getByLabelText(/Completion points/);
+  expect(points).toHaveValue('10');
+  await user.type(points, 'x5');
+  expect(points).toHaveValue('10');
+  await user.clear(points);
+  await user.type(points, '9');
+  await user.click(screen.getByRole('button', { name: 'Save chore' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('10 to 100');
+  expect(fetchMock).not.toHaveBeenCalled();
+
+  await user.clear(points);
+  await user.type(points, '100');
+  await user.click(screen.getByRole('button', { name: 'Save chore' }));
+  await screen.findByRole('heading', { name: 'Household destination' });
+  expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+    completionPoints: 100,
   });
 });
 
