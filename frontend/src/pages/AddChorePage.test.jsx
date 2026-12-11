@@ -231,9 +231,27 @@ test('shows missing-field errors without sending a request', async () => {
   expect(alert).toHaveTextContent('Enter instructions.');
   expect(alert).toHaveTextContent('Choose a roommate');
   expect(alert).toHaveTextContent('Enter a valid due date.');
+  expect(screen.getByLabelText('Due date')).toHaveAccessibleDescription(
+    /Enter a valid due date/,
+  );
+  expect(screen.getByLabelText('Due time')).toHaveAttribute(
+    'aria-invalid',
+    'true',
+  );
   expect(fetchMock).not.toHaveBeenCalled();
   expect(alert).toHaveTextContent('Enter a positive whole number of minutes.');
   expect(alert).toHaveTextContent('Enter a valid due time.');
+});
+
+test('opens the native picker from a field click and accepts keyboard entry', async () => {
+  const user = userEvent.setup();
+  renderPage();
+  const date = screen.getByLabelText('Due date');
+  date.showPicker = vi.fn();
+  await user.click(date);
+  expect(date.showPicker).toHaveBeenCalledTimes(1);
+  await user.keyboard('2026-12-15');
+  expect(date).toHaveValue('2026-12-15');
 });
 
 test('requires a start date for recurring chores', async () => {
