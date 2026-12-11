@@ -1,72 +1,71 @@
-/*
- * Weekly announcement styles.
- * Controls the announcement heading, message, edit form,
- * action buttons, empty state, and error messages.
- */
+.announcementMessage {
+  color: var(--text);
+  font-family: Georgia, serif;
+  font-size: clamp(1rem, 1.5vw, 1.45rem);
+  line-height: 1.25;
+  margin: 0;
+  opacity: 1;
+  white-space: nowrap;
+}
 
-.announcement-heading {
+.announcementHeading {
   align-items: center;
   display: flex;
   gap: 16px;
   justify-content: space-between;
 }
 
-.announcement-heading .eyebrow {
+.announcementHeading :global(.eyebrow) {
   margin: 0;
 }
 
-.announcement-edit-button {
+.announcementEditButton {
   white-space: nowrap;
 }
 
-.announcement-form {
+.announcementForm {
   max-width: 100%;
 }
 
-.announcement-input {
+.announcementInput {
   background: #f5f7f4;
   border: 1px solid var(--border);
   border-radius: 10px;
   box-sizing: border-box;
   color: var(--text);
   font: inherit;
+  margin-bottom: 0;
   padding: 14px 16px;
   width: 100%;
 }
 
-.announcement-form-actions {
+.announcementFormActions {
   align-items: center;
   display: flex;
-  gap: 16px;
-  margin-top: 14px;
+  gap: 20px;
+  margin-top: 10px;
 }
 
-.announcement-error {
+.announcementError {
   color: #a33d3d;
   font-weight: 700;
   margin: 12px 0 0;
 }
 
-.announcement-empty-space {
-  min-height: 42px;
-}
-
-.announcement-empty-space {
+.announcementEmptySpace {
   display: flex;
   min-height: 52px;
 }
 
-.announcement-add-button {
+.announcementAddButton {
   margin-top: 4px;
 }
 
-/* Clear announcement styles */
-
-.announcement-clear-button {
+.announcementFormActions .announcementClearButton {
   color: #a33d3d;
 }
 
-.announcement-dialog-backdrop {
+.announcementDialogBackdrop {
   align-items: center;
   background: rgba(29, 55, 52, 0.58);
   display: flex;
@@ -77,7 +76,7 @@
   z-index: 10;
 }
 
-.announcement-clear-dialog {
+.announcementClearDialog {
   background: white;
   border: 1px solid var(--border);
   border-radius: 18px;
@@ -87,37 +86,43 @@
   width: 100%;
 }
 
-.announcement-clear-dialog h2 {
+.announcementClearDialog h2 {
   color: var(--text);
   font-family: Georgia, serif;
   font-size: 1.5rem;
   margin: 0 0 10px;
 }
 
-.announcement-clear-dialog p {
+.announcementClearDialog p {
   color: var(--muted-text);
   line-height: 1.5;
   margin: 0;
 }
 
-.announcement-dialog-actions {
+.announcementDialogActions {
   display: grid;
   gap: 12px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 24px;
 }
 
-.announcement-dialog-actions .secondary-button,
-.announcement-dialog-actions .small-primary-button {
+.announcementDialogActions :global(.secondary-button),
+.announcementDialogActions :global(.small-primary-button) {
   font-size: 0.9rem;
   padding: 11px 10px;
   width: 100%;
 }
 
-.announcement-confirm-clear-button {
+.announcementDialogActions .announcementConfirmClearButton {
   background: #a33d3d;
 }
 
-.announcement-confirm-clear-button:hover {
+.announcementDialogActions .announcementConfirmClearButton:hover {
   background: #862f2f;
+}
+
+@media (max-width: 760px) {
+  .announcementMessage {
+    white-space: normal;
+  }
 }
