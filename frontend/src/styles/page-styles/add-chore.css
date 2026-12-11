@@ -63,8 +63,13 @@
   outline-offset: 2px;
 }
 
+.add-chore-form input[type='date'],
+.add-chore-form input[type='time'],
 .add-chore-form input[type='number'] {
   color-scheme: light;
+}
+
+.add-chore-form input[type='number'] {
   transition:
     border-color 150ms ease,
     box-shadow 150ms ease;

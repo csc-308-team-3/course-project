@@ -5,6 +5,21 @@ import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
 import { createChore, getWeekStart } from '../services/chores';
 
+const scheduleLabels = {
+  dueTime: 'due time',
+  dueDate: 'due date',
+  recurrenceStartDate: 'recurrence start date',
+};
+const scheduleError = (name) => `Enter a valid ${scheduleLabels[name]}.`;
+
+function openNativePicker({ currentTarget }) {
+  try {
+    currentTarget.showPicker?.();
+  } catch (error) {
+    if (!(error instanceof DOMException)) throw error;
+  }
+}
+
 function validateForm(form, members) {
   const errors = [];
 
@@ -24,7 +39,7 @@ function validateForm(form, members) {
   }
 
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(form.dueTime)) {
-    errors.push('Enter a valid due time.');
+    errors.push(scheduleError('dueTime'));
   }
 
   if (!members.includes(form.assigneeId)) {
@@ -38,9 +53,9 @@ function validateForm(form, members) {
     getWeekStart(dueDate);
   } catch {
     errors.push(
-      form.type === 'recurring'
-        ? 'Enter a valid recurrence start date.'
-        : 'Enter a valid due date.',
+      scheduleError(
+        form.type === 'recurring' ? 'recurrenceStartDate' : 'dueDate',
+      ),
     );
   }
 
@@ -95,20 +110,47 @@ function AddChorePage() {
     setErrors([]);
   }
 
+  function scheduleProps(name) {
+    return {
+      defaultValue: form[name],
+      onChange: handleChange,
+      onClick: openNativePicker,
+      'aria-invalid': errors.includes(scheduleError(name)),
+      'aria-describedby': `${name}-help`,
+    };
+  }
+
+  function scheduleHint(name) {
+    const invalid = errors.includes(scheduleError(name));
+    return (
+      <p id={`${name}-help`} className="form-field-hint">
+        {invalid && <strong>{scheduleError(name)} </strong>}
+        {name === 'dueTime'
+          ? 'Enter hours and minutes, with AM or PM if shown, or use the time picker.'
+          : 'Type the date in the order shown or use the calendar picker.'}
+      </p>
+    );
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
 
     if (isSubmitting) return;
 
-    const validationErrors = validateForm(form, household.members);
+    const recurring = form.type === 'recurring';
+    const dateName = recurring ? 'recurrenceStartDate' : 'dueDate';
+    const { dueTime: time, [dateName]: date } = event.currentTarget.elements;
+    const dueTime = time.validity.valid ? time.value : '';
+    const dueDate = date.validity.valid ? date.value : '';
+    const validationErrors = validateForm(
+      { ...form, dueTime, [dateName]: dueDate },
+      household.members,
+    );
 
     if (validationErrors.length > 0) {
       setErrors(validationErrors);
       return;
     }
-
-    const recurring = form.type === 'recurring';
-    const dueDate = recurring ? form.recurrenceStartDate : form.dueDate;
 
     setErrors([]);
     setIsSubmitting(true);
@@ -120,11 +162,11 @@ function AddChorePage() {
         instructions: form.instructions.trim(),
         estimatedDuration: Number(form.estimatedDuration),
         completionPoints: Number(form.completionPoints),
-        dueTime: form.dueTime,
+        dueTime,
         assigneeId: form.assigneeId,
         dueDate,
         recurrenceFrequency: recurring ? form.frequency : 'one-time',
-        recurrenceStartDate: recurring ? form.recurrenceStartDate : null,
+        recurrenceStartDate: recurring ? dueDate : null,
       });
     } catch (error) {
       setErrors([error.message || 'Unable to create chore.']);
@@ -248,14 +290,10 @@ function AddChorePage() {
               name="dueTime"
               type="time"
               step="60"
-              value={form.dueTime}
-              onChange={handleChange}
-              aria-describedby="chore-due-time-help"
+              {...scheduleProps('dueTime')}
               required
             />
-            <p id="chore-due-time-help" className="form-field-hint">
-              Choose a time, then select AM or PM.
-            </p>
+            {scheduleHint('dueTime')}
 
             <label htmlFor="chore-type">Chore type</label>
             <select
@@ -272,13 +310,14 @@ function AddChorePage() {
               <>
                 <label htmlFor="chore-due-date">Due date</label>
                 <input
+                  key="dueDate"
                   id="chore-due-date"
                   name="dueDate"
                   type="date"
-                  value={form.dueDate}
-                  onChange={handleChange}
+                  {...scheduleProps('dueDate')}
                   required
                 />
+                {scheduleHint('dueDate')}
               </>
             ) : (
               <>
@@ -298,13 +337,14 @@ function AddChorePage() {
                   Recurrence start date / first due date
                 </label>
                 <input
+                  key="recurrenceStartDate"
                   id="chore-start-date"
                   name="recurrenceStartDate"
                   type="date"
-                  value={form.recurrenceStartDate}
-                  onChange={handleChange}
+                  {...scheduleProps('recurrenceStartDate')}
                   required
                 />
+                {scheduleHint('recurrenceStartDate')}
               </>
             )}
 
