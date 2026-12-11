@@ -161,19 +161,7 @@ function ChoreDetailsPage() {
 
           <p className="eyebrow">CHORE DETAILS</p>
           <h1 className="page-title">{chore.title}</h1>
-          <div className="chore-assignee-row">
-            <p className="page-subtitle">Assigned to {chore.assigneeName}</p>
-            {chore.instanceId === instanceId &&
-              user?.id === chore.assigneeId &&
-              chore.status !== 'complete' &&
-              !isUpdating && (
-                <ChoreDetailsSwapAction
-                  key={`${householdId}:${instanceId}:${user.id}`}
-                  householdId={householdId}
-                  chore={chore}
-                />
-              )}
-          </div>
+          <p className="page-subtitle">Assigned to {chore.assigneeName}</p>
 
           <section className="chore-meta" aria-label="Chore information">
             <div className="detail-row">
@@ -220,16 +208,25 @@ function ChoreDetailsPage() {
           </section>
 
           {chore.instanceId === instanceId && user?.id === chore.assigneeId && (
-            <button
-              type="button"
-              className="primary-button chore-completion-button"
-              disabled={isUpdating}
-              onClick={toggleCompletion}
-            >
-              {chore.status === 'complete'
-                ? 'Undo completion'
-                : 'Mark complete'}
-            </button>
+            <div className="chore-details-actions">
+              <button
+                type="button"
+                className="primary-button chore-completion-button"
+                disabled={isUpdating}
+                onClick={toggleCompletion}
+              >
+                {chore.status === 'complete'
+                  ? 'Undo completion'
+                  : 'Mark complete'}
+              </button>
+              {chore.status !== 'complete' && !isUpdating && (
+                <ChoreDetailsSwapAction
+                  key={`${householdId}:${instanceId}:${user.id}`}
+                  householdId={householdId}
+                  chore={chore}
+                />
+              )}
+            </div>
           )}
 
           {completionError && (

@@ -106,6 +106,9 @@ test('opens the existing swap form for the displayed assignment', async () => {
   openDetails('current-user');
 
   const link = await screen.findByRole('link', { name: 'Request swap' });
+  expect(link.parentElement).toContainElement(
+    screen.getByRole('button', { name: 'Mark complete' }),
+  );
   expect(link).toHaveAttribute(
     'href',
     '/household/chore-swap-requests/instance-id',
