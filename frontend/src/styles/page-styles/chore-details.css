@@ -19,10 +19,9 @@
 
 .chore-assignee-row {
   align-items: center;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 12px;
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 1fr) auto;
   margin: 12px 0 30px;
 }
 
