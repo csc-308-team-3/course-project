@@ -87,11 +87,23 @@
 
 .tickets-action-card select,
 .tickets-action-card textarea {
+  background: #fff;
   border: 1px solid var(--border);
   border-radius: 10px;
   color: var(--text);
+  color-scheme: light;
   font: inherit;
   padding: 10px 12px;
+}
+
+.tickets-action-card select option {
+  background: #fff;
+  color: var(--text);
+}
+
+.tickets-action-card textarea::placeholder {
+  color: var(--muted-text);
+  opacity: 1;
 }
 
 .tickets-action-card textarea {
