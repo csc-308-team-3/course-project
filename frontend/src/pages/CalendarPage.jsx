@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useHousehold } from '../context/HouseholdContext';
 
@@ -215,9 +216,13 @@ function CalendarPage() {
 
                     <div className="calendar-chore-list">
                       {(choresByDate[day.date] ?? []).map((chore) => (
-                        <p className="calendar-chore" key={chore.id}>
+                        <Link
+                          className="calendar-chore"
+                          key={chore.id}
+                          to={`/chores/${chore.id}`}
+                        >
                           {chore.title}
-                        </p>
+                        </Link>
                       ))}
                     </div>
                   </article>

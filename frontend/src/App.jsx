@@ -98,10 +98,12 @@ function App() {
                 }
               />
               <Route
-                path="/chores/:choreId"
+                path="/chores/:instanceId"
                 element={
                   <ProtectedRoute>
-                    <ChoreDetailsPage />
+                    <HouseholdRoute>
+                      <ChoreDetailsPage />
+                    </HouseholdRoute>
                   </ProtectedRoute>
                 }
               />
