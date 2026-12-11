@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import PageDecorations from '../components/PageDecorations';
 import { useHousehold } from '../context/HouseholdContext';
 import { getChoreInstanceDetails } from '../services/chores';
 
@@ -79,10 +80,7 @@ function ChoreDetailsPage() {
   if (!householdId || isLoading) {
     return (
       <main className="app-page household-page">
-        <div className="bubble bubble-one" />
-        <div className="bubble bubble-two" />
-        <div className="sparkle sparkle-one">✦</div>
-        <div className="sparkle sparkle-two">✦</div>
+        <PageDecorations />
 
         <section className="app-card chore-details-card">
           <Navbar />
@@ -95,10 +93,7 @@ function ChoreDetailsPage() {
   if (!chore) {
     return (
       <main className="app-page household-page">
-        <div className="bubble bubble-one" />
-        <div className="bubble bubble-two" />
-        <div className="sparkle sparkle-one">✦</div>
-        <div className="sparkle sparkle-two">✦</div>
+        <PageDecorations />
 
         <section className="app-card chore-details-card not-found-card">
           <Navbar />
@@ -125,10 +120,7 @@ function ChoreDetailsPage() {
 
   return (
     <main className="app-page household-page">
-      <div className="bubble bubble-one" />
-      <div className="bubble bubble-two" />
-      <div className="sparkle sparkle-one">✦</div>
-      <div className="sparkle sparkle-two">✦</div>
+      <PageDecorations />
 
       <section className="app-card chore-details-card">
         <Navbar />
