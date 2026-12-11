@@ -591,8 +591,13 @@ function HouseholdPage() {
                         key={chore.id}
                       >
                         <div>
-                          <h3>{chore.title}</h3>
-                          <p>{statusMessage(chore, status)}</p>
+                          <Link
+                            className="task-card-link"
+                            to={`/chores/${chore.id}`}
+                          >
+                            <h3>{chore.title}</h3>
+                            <p>{statusMessage(chore, status)}</p>
+                          </Link>
 
                           {roommate.id === user?.id &&
                             status !== 'complete' &&

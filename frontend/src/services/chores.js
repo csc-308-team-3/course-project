@@ -50,3 +50,20 @@ export async function createChore(householdId, chore) {
 
   return data;
 }
+
+export async function getChoreInstanceDetails(householdId, instanceId) {
+  const response = await fetch(
+    `${apiBaseUrl}/api/households/${householdId}/chore-instances/${instanceId}`,
+    {
+      credentials: 'include',
+    },
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || 'Unable to load chore details.');
+  }
+
+  return data.chore;
+}

@@ -133,9 +133,11 @@ function AddChorePage() {
       <section className="app-card add-chore-card">
         <Navbar />
 
-        <p className="eyebrow">HOUSEHOLD CHORES</p>
-        <h1 className="page-title">Add chore</h1>
-        <p className="page-subtitle">Create a chore for {household.name}.</p>
+        <section className="add-chore-intro">
+          <p className="eyebrow">HOUSEHOLD CHORES</p>
+          <h1 className="page-title">Add chore</h1>
+          <p className="page-subtitle">Create a chore for {household.name}!</p>
+        </section>
 
         <form
           className="add-chore-form"
@@ -223,8 +225,12 @@ function AddChorePage() {
               step="60"
               value={form.dueTime}
               onChange={handleChange}
+              aria-describedby="chore-due-time-help"
               required
             />
+            <p id="chore-due-time-help" className="form-field-hint">
+              Choose a time, then select AM or PM.
+            </p>
 
             <label htmlFor="chore-type">Chore type</label>
             <select

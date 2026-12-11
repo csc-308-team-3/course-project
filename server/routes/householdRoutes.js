@@ -1,5 +1,8 @@
 const express = require('express');
-const { createChore } = require('../controllers/choreController');
+const {
+  createChore,
+  getChoreInstanceDetails,
+} = require('../controllers/choreController');
 const {
   createHousehold,
   getCurrentHousehold,
@@ -15,6 +18,11 @@ const router = express.Router();
 router.use(requireAuthenticatedUser);
 
 router.post('/:householdId/chores', requireValidHouseholdId, createChore);
+router.get(
+  '/:householdId/chore-instances/:instanceId',
+  requireValidHouseholdId,
+  getChoreInstanceDetails,
+);
 router.post('/', createHousehold);
 router.get('/me', getCurrentHousehold);
 router.post('/join', joinHousehold);
