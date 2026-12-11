@@ -1,26 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Leaderboard from '../components/awards/Leaderboard';
+import PointsSummary from '../components/awards/PointsSummary';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { getLeaderboard } from '../services/leaderboard';
-
-function initials(name) {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .map((word) => word[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-}
-
-function medal(rank) {
-  return { 1: '🥇', 2: '🥈', 3: '🥉' }[rank] ?? '';
-}
-
-function points(value) {
-  return new Intl.NumberFormat('en-US').format(value);
-}
 
 function AwardsPage() {
   const { user } = useAuth();
@@ -82,50 +66,15 @@ function AwardsPage() {
 
             {leaderboard && (
               <>
-                <div className="points-summary">
-                  <span className="points-icon">⭐</span>
-                  <div>
-                    <p>Your score</p>
-                    <strong>{points(currentMember?.points ?? 0)} points</strong>
-                  </div>
-                  <span className="points-message">
-                    {pointsBehind === 0
-                      ? 'You are in first place!'
-                      : `${points(pointsBehind)} points from first place`}
-                  </span>
-                </div>
+                <PointsSummary
+                  score={currentMember?.points ?? 0}
+                  pointsBehind={pointsBehind}
+                />
 
-                <section className="leaderboard-card">
-                  <div className="leaderboard-heading">
-                    <div>
-                      <p className="eyebrow">{leaderboard.householdName}</p>
-                      <h2>House leaderboard</h2>
-                    </div>
-                    <span>All time</span>
-                  </div>
-                  <div className="leaderboard-labels">
-                    <span>Rank</span>
-                    <span>Roommate</span>
-                    <span>Points</span>
-                  </div>
-
-                  {leaderboard.members.map((roommate) => (
-                    <article className="leaderboard-row" key={roommate.id}>
-                      <span className="leaderboard-rank">
-                        {medal(roommate.rank)} {roommate.rank}
-                      </span>
-                      <div className="leaderboard-person">
-                        <span className="leaderboard-avatar">
-                          {initials(roommate.name)}
-                        </span>
-                        <strong>{roommate.name}</strong>
-                      </div>
-                      <strong className="leaderboard-points">
-                        {points(roommate.points)}
-                      </strong>
-                    </article>
-                  ))}
-                </section>
+                <Leaderboard
+                  householdName={leaderboard.householdName}
+                  members={leaderboard.members}
+                />
               </>
             )}
           </section>

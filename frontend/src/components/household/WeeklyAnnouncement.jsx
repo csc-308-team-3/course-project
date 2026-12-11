@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import ConfirmationDialog from '../ConfirmationDialog';
 import styles from './WeeklyAnnouncement.module.css';
 
 const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
@@ -246,47 +247,24 @@ export default function WeeklyAnnouncement({ householdId, weekStart }) {
       </div>
       {isClearAnnouncementDialogOpen &&
         createPortal(
-          <div className={styles.announcementDialogBackdrop}>
-            <section
-              className={styles.announcementClearDialog}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="clear-announcement-title"
-            >
-              <h2 id="clear-announcement-title">Clear announcement?</h2>
-
-              <p>
-                Are you sure you want to remove this week&apos;s announcement?
-              </p>
-
-              {announcementError && (
+          <ConfirmationDialog
+            title="Clear announcement?"
+            cancelLabel="Keep"
+            confirmLabel="Clear"
+            pendingLabel="Clearing..."
+            pending={announcementSaving}
+            destructive
+            compact
+            onCancel={closeClearAnnouncementDialog}
+            onConfirm={clearAnnouncement}
+            error={
+              announcementError && (
                 <p className={styles.announcementError}>{announcementError}</p>
-              )}
-
-              <div className={styles.announcementDialogActions}>
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={closeClearAnnouncementDialog}
-                  disabled={announcementSaving}
-                >
-                  Keep
-                </button>
-
-                <button
-                  type="button"
-                  className={[
-                    'small-primary-button',
-                    styles.announcementConfirmClearButton,
-                  ].join(' ')}
-                  onClick={clearAnnouncement}
-                  disabled={announcementSaving}
-                >
-                  {announcementSaving ? 'Clearing...' : 'Clear'}
-                </button>
-              </div>
-            </section>
-          </div>,
+              )
+            }
+          >
+            Are you sure you want to remove this week&apos;s announcement?
+          </ConfirmationDialog>,
           document.body,
         )}
     </>

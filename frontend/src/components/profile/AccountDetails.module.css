@@ -1,0 +1,38 @@
+.infoRow {
+  align-items: baseline;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 0;
+}
+
+.infoRow:first-child {
+  padding-top: 0;
+}
+
+.infoRow:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.infoRow span {
+  color: var(--muted-text);
+  font-size: 0.9rem;
+}
+
+.infoRow strong {
+  color: var(--text);
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .infoRow {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .infoRow strong {
+    text-align: left;
+  }
+}
