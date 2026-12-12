@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useHousehold } from '../context/HouseholdContext';
 import { getProfile, updateProfile } from '../services/profile';
+import { getProfileImage } from '../services/profileImages';
 import ProfilePage from './ProfilePage';
 
 vi.mock('../context/AuthContext', () => ({
@@ -19,6 +20,14 @@ vi.mock('../services/profile', () => ({
   updateProfile: vi.fn(),
 }));
 
+vi.mock('../services/profileImages', () => ({
+  getProfileImage: vi.fn(),
+  uploadProfileImage: vi.fn(),
+  removeProfileImage: vi.fn(),
+  IMAGE_TYPES: ['image/jpeg', 'image/png', 'image/webp'],
+  MAX_IMAGE_BYTES: 2 * 1024 * 1024,
+}));
+
 const profileDetails = {
   name: 'Avery',
   email: 'avery@example.com',
@@ -28,6 +37,7 @@ const profileDetails = {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  getProfileImage.mockResolvedValue({ imageUrl: null });
   getProfile.mockResolvedValue({ profile: profileDetails });
   useHousehold.mockReturnValue({
     hasHousehold: true,

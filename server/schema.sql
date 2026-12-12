@@ -13,6 +13,11 @@ CREATE TABLE users (
   score INTEGER NOT NULL DEFAULT 0 CHECK (score >= 0)
 );
 
+CREATE TABLE profile_images (
+  user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  image_data TEXT NOT NULL
+);
+
 CREATE TABLE chores (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   household_id UUID NOT NULL REFERENCES households(id) ON DELETE CASCADE,
