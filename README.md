@@ -132,6 +132,18 @@ Completing an assignment earns the configured award. Undo reverses the amount
 recorded for that assignment. The migrations preserve existing scores and
 previously completed chores.
 
+### Profile awards
+
+`GET /api/profile/me` and `PATCH /api/profile/me` return `profile.awards`
+for the signed-in user. Each award includes an ID, name, description, and
+unlock status. Chore milestones also include current and target counts.
+
+Profile displays both earned and locked awards. Completion awards use the
+user's current household chores, with Monday–Sunday UTC weeks for Full Week.
+Roommate uses current or recorded household membership. Swap awards use
+accepted and declined requests the user received. Awards are recalculated
+from the available activity, so undoing a completion can relock an award.
+
 ### Chore history and statistics API
 
 Both endpoints require an authenticated household member.
