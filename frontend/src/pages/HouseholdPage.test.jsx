@@ -18,7 +18,9 @@ vi.mock('../context/HouseholdContext', () => ({
 }));
 vi.mock('../components/Navbar', () => ({ default: () => null }));
 vi.mock('../components/household/WeeklyAnnouncement', () => ({
-  default: () => null,
+  default: ({ weekStart }) => (
+    <output aria-label="Announcement week">{weekStart}</output>
+  ),
 }));
 vi.mock('../services/choreSwapRequests', () => ({
   cancelChoreSwapRequest: vi.fn(),
@@ -155,4 +157,39 @@ test('cancelling an outgoing request restores the swap action', async () => {
     await screen.findByRole('button', { name: 'Swap chore' }),
   ).toBeVisible();
   expect(screen.queryByText('Request pending')).not.toBeInTheDocument();
+});
+
+test('selecting a distant week loads its board and updates the announcement week', async () => {
+  const user = userEvent.setup();
+
+  render(
+    <MemoryRouter
+      initialEntries={[
+        {
+          pathname: '/household',
+          state: { weekStart: '2026-12-28' },
+        },
+      ]}
+    >
+      <HouseholdPage />
+    </MemoryRouter>,
+  );
+
+  await screen.findByRole('heading', { name: 'Take out trash' });
+
+  await user.click(screen.getByRole('button', { name: /Choose a week/ }));
+  await user.keyboard('{PageDown}{Enter}');
+
+  await waitFor(() => {
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining(
+        '/api/households/home/chore-board?weekStart=2027-03-22',
+      ),
+      { credentials: 'include' },
+    );
+  });
+
+  expect(screen.getByLabelText('Announcement week')).toHaveTextContent(
+    '2027-03-22',
+  );
 });
