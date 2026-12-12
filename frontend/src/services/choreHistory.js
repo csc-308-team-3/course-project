@@ -1,3 +1,5 @@
+const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+
 export function isValidMonth(month) {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return false;
 
@@ -25,12 +27,13 @@ export function historyPath(householdId, choreId, offset) {
 }
 
 export async function readChoreHistoryApi(path, signal) {
-  const response = await fetch(path, {
+  const response = await fetch(`${apiBaseUrl}${path}`, {
     credentials: 'include',
     signal,
   });
 
-  const data = await response.json();
+  // a non-JSON reply (such as an HTML error page) should not crash the page
+  const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
     if (response.status === 401) {

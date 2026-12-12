@@ -3,6 +3,10 @@
   max-width: 1000px;
 }
 
+.history-card .household-nav {
+  margin-bottom: 28px;
+}
+
 .history-toolbar {
   display: flex;
   flex-wrap: wrap;
