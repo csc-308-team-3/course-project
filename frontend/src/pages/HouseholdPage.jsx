@@ -26,12 +26,6 @@ function formatDate(date) {
   return `${year}-${month}-${day}`;
 }
 
-function addDays(date, days) {
-  const result = new Date(date);
-  result.setDate(result.getDate() + days);
-  return result;
-}
-
 function getCurrentWeekStart() {
   const today = new Date();
   const weekStart = new Date(
@@ -46,53 +40,11 @@ function getCurrentWeekStart() {
   return weekStart;
 }
 
-function formatWeekLabel(weekStart) {
-  const weekEnd = addDays(weekStart, 6);
-
-  const startLabel = weekStart.toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-  });
-  const endLabel = weekEnd.toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-  });
-
-  return `Week of ${startLabel} – ${endLabel}`;
-}
-
-function getWeekOptions(selectedWeek) {
-  const currentWeekStart = getCurrentWeekStart();
-
-  const options = [-2, -1, 0, 1, 2].map((weekOffset) => {
-    const weekStart = addDays(currentWeekStart, weekOffset * 7);
-
-    return {
-      value: formatDate(weekStart),
-      label: formatWeekLabel(weekStart),
-    };
-  });
-
-  // A newly created chore can be due outside the default range, so keep its
-  // week selectable after returning from the Add Chore page.
-  if (!options.some((option) => option.value === selectedWeek)) {
-    const [year, month, day] = selectedWeek.split('-').map(Number);
-    options.push({
-      value: selectedWeek,
-      label: formatWeekLabel(new Date(year, month - 1, day)),
-    });
-    options.sort((a, b) => a.value.localeCompare(b.value));
-  }
-
-  return options;
-}
-
 function HouseholdPage() {
   const location = useLocation();
   const [selectedWeek, setSelectedWeek] = useState(
     () => location.state?.weekStart ?? formatDate(getCurrentWeekStart()),
   );
-  const weekOptions = getWeekOptions(selectedWeek);
   const [board, setBoard] = useState(null);
   const [boardError, setBoardError] = useState('');
   const [boardLoading, setBoardLoading] = useState(true);
@@ -201,7 +153,6 @@ function HouseholdPage() {
         >
           <WeekSelector
             selectedWeek={selectedWeek}
-            weekOptions={weekOptions}
             onChange={setSelectedWeek}
           />
         </HouseholdHeader>

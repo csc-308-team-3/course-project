@@ -1,25 +1,57 @@
 .weekPicker {
   display: inline-block;
+  max-width: 100%;
   position: relative;
+  text-align: left;
 }
 
 .weekSelector {
-  appearance: none;
   background: #f5f7f4;
   border: 1px solid var(--border);
   border-radius: 10px;
   color: var(--text);
   cursor: pointer;
+  font: inherit;
   font-weight: 700;
-  padding: 10px 42px 10px 14px;
+  max-width: 100%;
+  padding: 10px 14px;
 }
 
-.dropdownArrow {
-  color: var(--green);
-  font-size: 0.75rem;
-  pointer-events: none;
+.weekList {
+  background: #f5f7f4;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
+  color: var(--text);
+  left: 0;
+  max-height: 280px;
+  min-width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   position: absolute;
-  right: 15px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: calc(100% + 6px);
+  width: max-content;
+  max-width: min(360px, 85vw);
+  z-index: 20;
+}
+
+.weekOption {
+  cursor: pointer;
+  padding: 12px 14px;
+}
+
+.weekOption:hover,
+.activeOption {
+  background: var(--mint);
+  box-shadow: inset 3px 0 var(--green);
+}
+
+.weekOption[aria-selected='true'] {
+  font-weight: 800;
+}
+
+.weekSelector:focus-visible,
+.weekList:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
 }
