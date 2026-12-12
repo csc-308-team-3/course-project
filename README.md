@@ -132,6 +132,24 @@ Completing an assignment earns the configured award. Undo reverses the amount
 recorded for that assignment. The migrations preserve existing scores and
 previously completed chores.
 
+### Chore history and statistics API
+
+Both endpoints require an authenticated household member.
+
+- `GET /api/households/:householdId/chores/:choreId/history`
+  - Returns completed instances, newest first.
+  - Supports `limit` (1–100, default 50) and `offset` (default 0).
+  - Each entry includes `memberId`, `memberName`, and `completedAt`.
+- `GET /api/households/:householdId/chore-statistics?month=YYYY-MM`
+  - Counts completions using UTC calendar-month boundaries.
+  - Includes current household members with zero completions.
+  - Excludes departed members from monthly member statistics.
+
+Chores are completed through the chore completion endpoint above, which also
+awards points. History reads `chore_instances.completed_at`, so undoing a
+completion removes it from history. Legacy completed records without
+timestamps are excluded, and deleting a chore deletes its history.
+
 ## Figma Storyboard Link
 
 https://www.figma.com/proto/U7m0HnNWwKcZakiTlvs2xr/Wireframe-Example?node-id=0-1&t=qmyFBSCaSR7sL4gN-1
