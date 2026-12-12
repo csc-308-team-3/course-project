@@ -1,0 +1,13 @@
+{
+  "name": "choremate-acceptance",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:setup": "node setup-database.mjs",
+    "test": "cypress run",
+    "test:open": "cypress open"
+  },
+  "devDependencies": {
+    "cypress": "16.5.1"
+  }
+}
