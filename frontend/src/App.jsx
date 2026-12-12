@@ -157,18 +157,22 @@ function App() {
                 }
               />
               <Route
-                path="/chores/:choreId/statistics"
+                path="/household/statistics"
                 element={
                   <ProtectedRoute>
-                    <ChoreStatisticsPage />
+                    <HouseholdRoute>
+                      <ChoreStatisticsPage />
+                    </HouseholdRoute>
                   </ProtectedRoute>
                 }
               />
               <Route
-                path="/chores/:choreId/history"
+                path="/household/chores/:choreId/history"
                 element={
                   <ProtectedRoute>
-                    <ChoreHistoryPage />
+                    <HouseholdRoute>
+                      <ChoreHistoryPage />
+                    </HouseholdRoute>
                   </ProtectedRoute>
                 }
               />
