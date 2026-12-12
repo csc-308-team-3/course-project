@@ -236,7 +236,11 @@ input:focus {
 }
 
 .nav-actions {
-  gap: 14px;
+  gap: 10px;
+}
+
+.nav-actions > * {
+  white-space: nowrap;
 }
 
 .nav-button {
