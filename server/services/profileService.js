@@ -1,4 +1,5 @@
 const { getPool } = require('../db');
+const { getProfileAwards } = require('./profileAwards');
 
 async function getProfileByUserId(userId) {
   const result = await getPool().query(
@@ -10,7 +11,16 @@ async function getProfileByUserId(userId) {
         users.household_id AS "householdId",
         households.name AS "householdName",
         users.household_joined_at AS "householdJoinedAt",
-        COUNT(chore_instances.id)::integer AS "completedChoreCount"
+        COUNT(chore_instances.id)::integer AS "completedChoreCount",
+        ARRAY_AGG(chore_instances.completed_at) AS "completionTimes",
+        EXISTS (
+          SELECT 1 FROM swap_requests
+          WHERE recipient_id = $1 AND status = 'accepted'
+        ) AS "acceptedSwap",
+        EXISTS (
+          SELECT 1 FROM swap_requests
+          WHERE recipient_id = $1 AND status = 'declined'
+        ) AS "declinedSwap"
       FROM users
       LEFT JOIN households ON households.id = users.household_id
       LEFT JOIN chores ON chores.household_id = users.household_id
@@ -51,6 +61,7 @@ async function getProfileByUserId(userId) {
         }
       : null,
     completedChoreCount: user.completedChoreCount,
+    awards: getProfileAwards(user),
   };
 }
 

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import ProfileHeader from '../components/profile/ProfileHeader';
 import AccountDetails from '../components/profile/AccountDetails';
 import ProfileEditForm from '../components/profile/ProfileEditForm';
+import ProfileAwards from '../components/profile/ProfileAwards';
 import ConfirmationDialog from '../components/ConfirmationDialog';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
@@ -337,18 +338,7 @@ function ProfilePage() {
             </section>
           </div>
 
-          <aside className="awards-card">
-            <p className="eyebrow">ACHIEVEMENTS</p>
-            <h2>Chore awards</h2>
-
-            <div className="award-item">
-              <span>🌱</span>
-              <div>
-                <strong>The First of Many</strong>
-                <p>Completed your first chore</p>
-              </div>
-            </div>
-          </aside>
+          <ProfileAwards awards={profile.awards} />
         </div>
       </section>
 
