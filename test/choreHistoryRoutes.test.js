@@ -3,7 +3,6 @@ jest.mock('../server/services/choreHistoryService', () => {
 
   return {
     ...actual,
-    completeChoreInstance: jest.fn(),
     getChoreHistory: jest.fn(),
     getMonthlyStatistics: jest.fn(),
   };
@@ -60,13 +59,11 @@ function send(method, path) {
 }
 
 const endpoints = [
-  ['POST', `/${HOUSE}/chore-instances/${RECORD}/complete`],
   ['GET', `/${HOUSE}/chores/${RECORD}/history`],
   ['GET', `/${HOUSE}/chore-statistics?month=2026-10`],
 ];
 
 function expectNoServiceCalls() {
-  expect(service.completeChoreInstance).not.toHaveBeenCalled();
   expect(service.getChoreHistory).not.toHaveBeenCalled();
   expect(service.getMonthlyStatistics).not.toHaveBeenCalled();
 }
@@ -96,39 +93,20 @@ test.each(endpoints)(
   },
 );
 
-test.each([
-  ['POST', `/${HOUSE}/chore-instances/invalid/complete`, 'instanceId'],
-  ['GET', `/${HOUSE}/chores/invalid/history`, 'choreId'],
-])('%s %s validates the record ID', async (method, path, parameter) => {
-  authenticatedUser = { id: USER };
+test.each([['GET', `/${HOUSE}/chores/invalid/history`, 'choreId']])(
+  '%s %s validates the record ID',
+  async (method, path, parameter) => {
+    authenticatedUser = { id: USER };
 
-  const res = await send(method, path);
+    const res = await send(method, path);
 
-  expect(res.status).toBe(400);
-  expect(await res.json()).toEqual({
-    error: `${parameter} must be a valid UUID.`,
-  });
-  expectNoServiceCalls();
-});
-
-test('completion works without a request body', async () => {
-  authenticatedUser = { id: USER };
-  const result = { instance: { id: RECORD, status: 'completed' } };
-  service.completeChoreInstance.mockResolvedValue(result);
-
-  const res = await send(
-    'POST',
-    `/${HOUSE}/chore-instances/${RECORD}/complete`,
-  );
-
-  expect(res.status).toBe(200);
-  expect(await res.json()).toEqual(result);
-  expect(service.completeChoreInstance).toHaveBeenCalledWith(
-    USER,
-    HOUSE,
-    RECORD,
-  );
-});
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      error: `${parameter} must be a valid UUID.`,
+    });
+    expectNoServiceCalls();
+  },
+);
 
 test('history parses pagination from HTTP query parameters', async () => {
   authenticatedUser = { id: USER };

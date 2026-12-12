@@ -18,20 +18,6 @@ function handleError(response, error) {
   });
 }
 
-async function completeChoreInstance(request, response) {
-  try {
-    const result = await service.completeChoreInstance(
-      request.user.id,
-      request.params.householdId.toLowerCase(),
-      request.params.instanceId.toLowerCase(),
-    );
-
-    return response.status(200).json(result);
-  } catch (error) {
-    return handleError(response, error);
-  }
-}
-
 async function getChoreHistory(request, response) {
   let pagination;
 
@@ -78,7 +64,6 @@ async function getMonthlyStatistics(request, response) {
 }
 
 module.exports = {
-  completeChoreInstance,
   getChoreHistory,
   getMonthlyStatistics,
 };

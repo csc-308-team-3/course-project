@@ -1,6 +1,5 @@
 const express = require('express');
 const {
-  completeChoreInstance,
   getChoreHistory,
   getMonthlyStatistics,
 } = require('../controllers/choreHistoryController');
@@ -25,13 +24,6 @@ function requireValidRecordId(parameter) {
     return next();
   };
 }
-
-router.post(
-  '/:householdId/chore-instances/:instanceId/complete',
-  requireValidHouseholdId,
-  requireValidRecordId('instanceId'),
-  completeChoreInstance,
-);
 
 router.get(
   '/:householdId/chores/:choreId/history',

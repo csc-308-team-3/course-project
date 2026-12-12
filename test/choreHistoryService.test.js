@@ -106,62 +106,10 @@ async function addInstance({
   return id;
 }
 
-test('records completion and preserves its timestamp on retry', async () => {
-  const id = await addInstance();
-
-  const first = await service.completeChoreInstance(ALEX, HOUSE, id);
-
-  expect(first.instance).toMatchObject({
-    id,
-    choreId: CHORE,
-    assigneeId: ALEX,
-    status: 'completed',
-  });
-  expect(first.instance.completedAt).not.toBeNull();
-
-  const second = await service.completeChoreInstance(ALEX, HOUSE, id);
-
-  expect(new Date(second.instance.completedAt).toISOString()).toBe(
-    new Date(first.instance.completedAt).toISOString(),
-  );
-
-  const stored = await pool.query(
-    'SELECT status, completed_at FROM chore_instances WHERE id = $1',
-    [id],
-  );
-
-  expect(stored.rows[0].status).toBe('completed');
-  expect(new Date(stored.rows[0].completed_at).toISOString()).toBe(
-    new Date(first.instance.completedAt).toISOString(),
-  );
-
-  const history = await service.getChoreHistory(ALEX, HOUSE, CHORE, PAGE);
-  expect(history.history).toHaveLength(1);
-});
-
-test('only the assigned roommate can complete an instance', async () => {
-  const id = await addInstance({ assigneeId: SAM });
-
-  await expect(
-    service.completeChoreInstance(ALEX, HOUSE, id),
-  ).rejects.toMatchObject({ status: 403 });
-
-  const stored = await pool.query(
-    'SELECT status, completed_at FROM chore_instances WHERE id = $1',
-    [id],
-  );
-
-  expect(stored.rows[0]).toMatchObject({
-    status: 'assigned',
-    completed_at: null,
-  });
-});
-
-test('rejects outsiders for completion, history, and statistics', async () => {
-  const id = await addInstance();
+test('rejects outsiders for history and statistics', async () => {
+  await addInstance();
 
   const requests = [
-    () => service.completeChoreInstance(OUTSIDER, HOUSE, id),
     () => service.getChoreHistory(OUTSIDER, HOUSE, CHORE, PAGE),
     () =>
       service.getMonthlyStatistics(OUTSIDER, HOUSE, getMonthRange('2026-10')),
@@ -178,17 +126,10 @@ test('rejects a user that no longer exists', async () => {
   ).rejects.toMatchObject({ status: 401 });
 });
 
-test('does not expose another household’s instances or chores', async () => {
-  const id = await addInstance({
+test('does not expose another household’s chores', async () => {
+  await addInstance({
     choreId: OTHER_CHORE,
     assigneeId: OUTSIDER,
-  });
-
-  await expect(
-    service.completeChoreInstance(ALEX, HOUSE, id),
-  ).rejects.toMatchObject({
-    status: 404,
-    message: 'Chore instance not found.',
   });
 
   await expect(
@@ -199,31 +140,28 @@ test('does not expose another household’s instances or chores', async () => {
   });
 
   await expect(
-    service.completeChoreInstance(ALEX, HOUSE, randomUUID()),
-  ).rejects.toMatchObject({ status: 404 });
-
-  await expect(
     service.getChoreHistory(ALEX, HOUSE, randomUUID(), PAGE),
   ).rejects.toMatchObject({ status: 404 });
 });
 
-test.each(['complete', 'completed'])(
-  'rejects legacy status %s without inventing a timestamp',
-  async (status) => {
-    const id = await addInstance({ status });
+test('history includes chores completed through the completion endpoint', async () => {
+  // PATCH .../completion stores status 'complete' with a completion time
+  const id = await addInstance({
+    status: 'complete',
+    completedAt: '2026-10-12T09:00:00Z',
+  });
 
-    await expect(
-      service.completeChoreInstance(ALEX, HOUSE, id),
-    ).rejects.toMatchObject({ status: 409 });
+  const result = await service.getChoreHistory(ALEX, HOUSE, CHORE, PAGE);
 
-    const stored = await pool.query(
-      'SELECT completed_at FROM chore_instances WHERE id = $1',
-      [id],
-    );
-
-    expect(stored.rows[0].completed_at).toBeNull();
-  },
-);
+  expect(result.history).toEqual([
+    {
+      instanceId: id,
+      memberId: ALEX,
+      memberName: 'Alex',
+      completedAt: new Date('2026-10-12T09:00:00Z'),
+    },
+  ]);
+});
 
 test('returns empty history for an existing chore with no completions', async () => {
   await addInstance();

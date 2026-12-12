@@ -3,7 +3,6 @@ jest.mock('../server/services/choreHistoryService', () => {
 
   return {
     ...actual,
-    completeChoreInstance: jest.fn(),
     getChoreHistory: jest.fn(),
     getMonthlyStatistics: jest.fn(),
   };
@@ -23,7 +22,6 @@ function request(query = {}) {
     params: {
       householdId: HOUSE.toUpperCase(),
       choreId: RECORD.toUpperCase(),
-      instanceId: RECORD.toUpperCase(),
     },
     query,
   };
@@ -42,22 +40,6 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.restoreAllMocks();
-});
-
-test('completion passes normalized IDs and returns the service result', async () => {
-  const result = { instance: { id: RECORD, status: 'completed' } };
-  service.completeChoreInstance.mockResolvedValue(result);
-  const res = response();
-
-  await controller.completeChoreInstance(request(), res);
-
-  expect(service.completeChoreInstance).toHaveBeenCalledWith(
-    USER,
-    HOUSE,
-    RECORD,
-  );
-  expect(res.status).toHaveBeenCalledWith(200);
-  expect(res.json).toHaveBeenCalledWith(result);
 });
 
 test('history passes explicit pagination and returns empty results', async () => {
@@ -121,10 +103,7 @@ test.each([
 });
 
 test.each([
-  ['completeChoreInstance', 401],
-  ['completeChoreInstance', 403],
-  ['completeChoreInstance', 404],
-  ['completeChoreInstance', 409],
+  ['getChoreHistory', 401],
   ['getChoreHistory', 403],
   ['getChoreHistory', 404],
   ['getMonthlyStatistics', 403],
@@ -140,7 +119,7 @@ test.each([
   expect(res.json).toHaveBeenCalledWith({ error: 'Request denied.' });
 });
 
-test.each(['completeChoreInstance', 'getChoreHistory', 'getMonthlyStatistics'])(
+test.each(['getChoreHistory', 'getMonthlyStatistics'])(
   '%s hides unexpected database errors',
   async (method) => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
