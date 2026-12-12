@@ -12,6 +12,8 @@ import ProfilePage from './pages/ProfilePage';
 import RegisterPage from './pages/RegisterPage';
 import AwardsPage from './pages/AwardsPage';
 import AddChorePage from './pages/AddChorePage';
+import ChoreStatisticsPage from './pages/ChoreStatisticsPage';
+import ChoreHistoryPage from './pages/ChoreHistoryPage';
 import BoardOfShamePage from './pages/BoardOfShamePage';
 import SkipTicketsPage from './pages/SkipTicketsPage';
 
@@ -151,6 +153,26 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <AwardsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/household/statistics"
+                element={
+                  <ProtectedRoute>
+                    <HouseholdRoute>
+                      <ChoreStatisticsPage />
+                    </HouseholdRoute>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/household/chores/:choreId/history"
+                element={
+                  <ProtectedRoute>
+                    <HouseholdRoute>
+                      <ChoreHistoryPage />
+                    </HouseholdRoute>
                   </ProtectedRoute>
                 }
               />

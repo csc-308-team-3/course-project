@@ -218,7 +218,13 @@ input:focus {
   justify-content: space-between;
 }
 
+.household-nav {
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
 .household-brand {
+  flex-shrink: 0;
   gap: 12px;
 }
 
@@ -235,12 +241,19 @@ input:focus {
   font-size: 1.5rem;
 }
 
+/* seven links plus Log out: wrap instead of spilling out of the card */
 .nav-actions {
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
-.nav-actions > * {
+.nav-actions .nav-button,
+.nav-actions .text-button {
   white-space: nowrap;
+}
+
+.nav-actions .text-button {
+  padding: 9px 10px;
 }
 
 .nav-button {
@@ -250,7 +263,7 @@ input:focus {
   color: var(--muted-text);
   cursor: pointer;
   font-weight: 800;
-  padding: 9px 12px;
+  padding: 9px 10px;
   text-decoration: none;
 }
 
