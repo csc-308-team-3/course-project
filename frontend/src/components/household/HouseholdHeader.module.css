@@ -33,7 +33,7 @@
 }
 
 .copyCodeButton:hover {
-  background: #e8f2eb;
+  background: var(--soft-green);
   color: var(--text);
 }
 

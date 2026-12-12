@@ -22,7 +22,7 @@
 }
 
 .empty {
-  background: #fafbf9;
+  background: var(--surface-soft);
 }
 
 .choreList {
@@ -32,7 +32,7 @@
 }
 
 .chore {
-  background: #e4f1e8;
+  background: var(--hover-green);
   border-radius: 7px;
   color: var(--text);
   font-size: 0.78rem;
@@ -52,7 +52,7 @@
 }
 
 .chore:hover {
-  background: #dceee2;
+  background: var(--hover-green);
   transform: translateY(-1px);
 }
 
@@ -74,7 +74,7 @@
 }
 
 .today {
-  background: #eef8f0;
+  background: var(--soft-green);
   box-shadow: inset 0 0 0 2px #5c9475;
 }
 

@@ -28,7 +28,7 @@
 .tickets-rules-card,
 .tickets-action-card,
 .disputes-card {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 24px;
@@ -87,17 +87,17 @@
 
 .tickets-action-card select,
 .tickets-action-card textarea {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   color: var(--text);
-  color-scheme: light;
+  color-scheme: inherit;
   font: inherit;
   padding: 10px 12px;
 }
 
 .tickets-action-card select option {
-  background: #fff;
+  background: var(--surface);
   color: var(--text);
 }
 
@@ -150,9 +150,9 @@
 }
 
 .dispute-list span {
-  background: #fff4e5;
+  background: var(--warning-bg);
   border-radius: 999px;
-  color: #a5591c;
+  color: var(--warning-text);
   font-size: 0.8rem;
   font-weight: 800;
   padding: 6px 10px;

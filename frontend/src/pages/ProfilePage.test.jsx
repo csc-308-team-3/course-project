@@ -230,3 +230,15 @@ test.each([
     ).toBeVisible();
   },
 );
+
+test('shows theme preferences alongside existing profile settings', async () => {
+  showProfile();
+
+  expect(await screen.findByRole('combobox', { name: 'Theme' })).toBeVisible();
+
+  expect(
+    screen.getByRole('button', { name: /Notification preferences/ }),
+  ).toBeVisible();
+
+  expect(screen.getByRole('button', { name: 'Edit profile' })).toBeVisible();
+});

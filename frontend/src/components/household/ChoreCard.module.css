@@ -74,10 +74,10 @@
 }
 
 .todoTask {
-  background: #e8f3fc;
+  background: var(--todo-bg);
 }
 .dueTask {
-  background: #fff2d6;
+  background: var(--due-bg);
 }
 .completeTask {
   background: var(--mint);

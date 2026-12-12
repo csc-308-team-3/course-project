@@ -26,7 +26,7 @@
 }
 
 .boardLabels {
-  background: #f5f7f4;
+  background: var(--surface-soft);
 }
 
 .boardLabels p {
@@ -37,13 +37,13 @@
 }
 
 .boardLabels .todoLabel {
-  color: #4b91c9;
+  color: var(--todo-text);
 }
 .boardLabels .dueLabel {
-  color: #bd8a1c;
+  color: var(--due-text);
 }
 .boardLabels .completeLabel {
-  color: #58963d;
+  color: var(--complete-text);
 }
 
 .roommateName {

@@ -37,7 +37,7 @@
 }
 
 .form-error {
-  color: #a84343;
+  color: var(--danger);
   font-size: 0.92rem;
   margin: 0;
 }
@@ -117,10 +117,10 @@
 }
 
 .leave-household-button {
-  color: #a84343;
+  color: var(--danger);
 }
 
 .leave-household-button:hover {
-  background: #fff0f0;
+  background: var(--danger-bg);
   border-color: #efc1c1;
 }
