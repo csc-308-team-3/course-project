@@ -1,6 +1,15 @@
-## Rules
+# ChoreMate
 
-Follow project conventions described in [Contribution Guidelines](conventions.md)
+[![CI Testing](https://github.com/csc-308-team-3/course-project/actions/workflows/ci-testing.yml/badge.svg?branch=main)](https://github.com/csc-308-team-3/course-project/actions/workflows/ci-testing.yml)
+[![Deploy backend](https://github.com/csc-308-team-3/course-project/actions/workflows/main_chore-mate.yml/badge.svg?branch=main)](https://github.com/csc-308-team-3/course-project/actions/workflows/main_chore-mate.yml)
+[![Deploy frontend](https://github.com/csc-308-team-3/course-project/actions/workflows/main_choremate-frontend.yml/badge.svg?branch=main)](https://github.com/csc-308-team-3/course-project/actions/workflows/main_choremate-frontend.yml)
+
+## Live app
+
+| Module      | URL                                                                                                                                                                         |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend    | https://choremate-frontend-d0dqf9hffuhdd0dx.norwayeast-01.azurewebsites.net                                                                                                 |
+| Backend API | https://chore-mate-c6eda8ctcdccesfa.norwayeast-01.azurewebsites.net (health check: [`/health`](https://chore-mate-c6eda8ctcdccesfa.norwayeast-01.azurewebsites.net/health)) |
 
 ## Product Vision
 
@@ -10,20 +19,89 @@ assigns them to roommates, and rotates assignments each week so that everyone sh
 Unlike keeping track of everyone's tasks through group chats, notes, or memory,
 **ChoreMate** gives our users one clear, fair, and easy-to-view chore schedule.
 
-## ESLint and Prettier Setup
+## Documentation
 
-This project uses ESLint to check for code problems and Prettier to keep code formatting consistent.
+- [Tech spec (requirements and design)](https://docs.google.com/document/d/1rlexxbVrlfCsMd3S4-70-hntcLTeAbbDYj2WNmvdvIc/edit)
+- [User stories](docs/user-stories.md) and [user personas](docs/user-personas.md)
+- [Acceptance criteria (Gherkin)](docs/acceptance-criteria-spec.md) and [automated acceptance test plan](docs/automated-acceptance-test-plan.md)
+- [Board of Shame design](docs/board-of-shame.md)
+- [Contribution guidelines](conventions.md)
+- [Figma storyboard](#figma-storyboard-link)
 
-After cloning the repository, install all project dependencies:
+## Rules
+
+Follow project conventions described in [Contribution Guidelines](conventions.md)
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 24 (the version CI and Azure use) and npm
+- Access to the team's Supabase PostgreSQL development database
+- Optional: a Google OAuth client ID if you want to test Google sign-in locally
+
+### Install
+
+The repository holds the Express backend (`server/`), the React and Vite frontend (`frontend/`), and the Cypress acceptance tests (`acceptance/`). Each has its own `package.json`.
 
 ```bash
 npm install
+npm --prefix frontend install
 ```
 
-Check the project for ESLint issues:
+### Environment variables
+
+Copy `.env.example` to `.env` in the repository root, and `frontend/.env.example` to `frontend/.env`. Both `.env` files are ignored by Git.
+
+| Variable                | Where           | What it is for                                                          |
+| ----------------------- | --------------- | ----------------------------------------------------------------------- |
+| `DATABASE_URL`          | `.env`          | PostgreSQL connection string (Supabase in development and production)   |
+| `DATABASE_SSL`          | `.env`          | `true` for Supabase, `false` for a local PostgreSQL                     |
+| `PORT`                  | `.env`          | Backend port, `3000` locally                                            |
+| `SESSION_SECRET`        | `.env`          | Long random string used to sign session cookies                         |
+| `CLIENT_ORIGIN`         | `.env`          | Frontend origin allowed by CORS, `http://localhost:5173` locally        |
+| `GOOGLE_CLIENT_ID`      | `.env`          | Google OAuth client ID used to verify Google sign-in (optional locally) |
+| `VITE_API_URL`          | `frontend/.env` | Backend base URL the frontend calls, `http://localhost:3000` locally    |
+| `VITE_GOOGLE_CLIENT_ID` | `frontend/.env` | Google OAuth client ID for the sign-in button (optional locally)        |
+
+### Run locally
+
+After the database is set up (see [Backend database setup](#backend-database-setup)), start the backend and frontend together:
+
+```bash
+npm run dev:all
+```
+
+The frontend runs at `http://localhost:5173` and the API at `http://localhost:3000`. To run them separately, use `npm run dev` for the backend and `npm --prefix frontend run dev` for the frontend.
+
+## Testing
+
+| What                                   | Command                        | Notes                                                                                                                             |
+| -------------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Backend unit and integration tests     | `npm test`                     | Jest with pg-mem, no database needed                                                                                              |
+| Backend coverage report                | `npm run test:coverage`        | Covers every file in `server/`; writes `coverage/` (ignored by Git)                                                               |
+| Frontend tests                         | `npm --prefix frontend test`   | Vitest and Testing Library                                                                                                        |
+| Acceptance tests (2 end-to-end, 2 API) | `npm --prefix acceptance test` | Cypress against a local PostgreSQL and running servers; see the [setup steps](docs/automated-acceptance-test-plan.md#run-locally) |
+
+## CI/CD and deployment
+
+All three workflows live in `.github/workflows/`. Their badges are at the top of this README.
+
+- **CI Testing** (`ci-testing.yml`) runs on every push to `main` and every pull request into `main`. Its `build` job installs dependencies, lints the backend and frontend, and builds the frontend. Its `test` job runs every backend test. Its `acceptance` job starts PostgreSQL, sets up the schema, runs both servers, and runs the Cypress suite, uploading screenshots if a test fails.
+- **Deploy backend** (`main_chore-mate.yml`) builds and deploys the Express API to the Azure Web App `chore-mate` on every push to `main`.
+- **Deploy frontend** (`main_choremate-frontend.yml`) builds the Vite app with `VITE_API_URL` from the repository's Actions variables and deploys it to the Azure Web App `choremate-frontend` on every push to `main`.
+
+Merging a pull request into `main` therefore runs CI and redeploys both apps. Production settings (`DATABASE_URL`, `SESSION_SECRET`, `CLIENT_ORIGIN`, `GOOGLE_CLIENT_ID`) are set in each Azure Web App's configuration, not in the repository. The deploy workflows sign in to Azure with client, tenant, and subscription IDs stored as GitHub Actions secrets.
+
+## Code style: ESLint and Prettier
+
+This project uses ESLint to check for code problems and Prettier to keep code formatting consistent. The frontend also uses oxlint.
+
+Check the whole project for ESLint and Prettier issues (CI runs the same check):
 
 ```bash
 npm run lint
+npm --prefix frontend run lint
 ```
 
 Format all files with Prettier:
