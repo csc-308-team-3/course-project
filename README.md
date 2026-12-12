@@ -21,7 +21,7 @@ Unlike keeping track of everyone's tasks through group chats, notes, or memory,
 
 ## Documentation
 
-- [Tech spec (requirements and design)](https://docs.google.com/document/d/1rlexxbVrlfCsMd3S4-70-hntcLTeAbbDYj2WNmvdvIc/edit)
+- [Tech spec (requirements and design)](docs/tech-spec.pdf)
 - [User stories](docs/user-stories.md) and [user personas](docs/user-personas.md)
 - [Acceptance criteria (Gherkin)](docs/acceptance-criteria-spec.md) and [automated acceptance test plan](docs/automated-acceptance-test-plan.md)
 - [Board of Shame design](docs/board-of-shame.md)
@@ -76,18 +76,19 @@ The frontend runs at `http://localhost:5173` and the API at `http://localhost:30
 
 ## Testing
 
-| What                                   | Command                        | Notes                                                                                                                             |
-| -------------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Backend unit and integration tests     | `npm test`                     | Jest with pg-mem, no database needed                                                                                              |
-| Backend coverage report                | `npm run test:coverage`        | Covers every file in `server/`; writes `coverage/` (ignored by Git)                                                               |
-| Frontend tests                         | `npm --prefix frontend test`   | Vitest and Testing Library                                                                                                        |
-| Acceptance tests (2 end-to-end, 2 API) | `npm --prefix acceptance test` | Cypress against a local PostgreSQL and running servers; see the [setup steps](docs/automated-acceptance-test-plan.md#run-locally) |
+| What                                   | Command                                   | Notes                                                                                                                             |
+| -------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Backend unit and integration tests     | `npm test`                                | Jest with pg-mem, no database needed                                                                                              |
+| Backend coverage report                | `npm run test:coverage`                   | Covers every file in `server/`; writes `coverage/` (ignored by Git)                                                               |
+| Frontend tests                         | `npm --prefix frontend test`              | Vitest and Testing Library                                                                                                        |
+| Frontend coverage report               | `npm --prefix frontend run test:coverage` | Fails below 80% statements, branches, functions, or lines; see [Frontend test coverage](#frontend-test-coverage)                  |
+| Acceptance tests (2 end-to-end, 2 API) | `npm --prefix acceptance test`            | Cypress against a local PostgreSQL and running servers; see the [setup steps](docs/automated-acceptance-test-plan.md#run-locally) |
 
 ## CI/CD and deployment
 
 All three workflows live in `.github/workflows/`. Their badges are at the top of this README.
 
-- **CI Testing** (`ci-testing.yml`) runs on every push to `main` and every pull request into `main`. Its `build` job installs dependencies, lints the backend and frontend, and builds the frontend. Its `test` job runs every backend test. Its `acceptance` job starts PostgreSQL, sets up the schema, runs both servers, and runs the Cypress suite, uploading screenshots if a test fails.
+- **CI Testing** (`ci-testing.yml`) runs on every push to `main` and every pull request into `main`. Its `build` job installs dependencies, lints the backend and frontend, and builds the frontend. Its `test` job runs every backend test, then the frontend tests with the 80% coverage threshold. Its `acceptance` job starts PostgreSQL, sets up the schema, runs both servers, and runs the Cypress suite, uploading screenshots if a test fails.
 - **Deploy backend** (`main_chore-mate.yml`) builds and deploys the Express API to the Azure Web App `chore-mate` on every push to `main`.
 - **Deploy frontend** (`main_choremate-frontend.yml`) builds the Vite app with `VITE_API_URL` from the repository's Actions variables and deploys it to the Azure Web App `choremate-frontend` on every push to `main`.
 
