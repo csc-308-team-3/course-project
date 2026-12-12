@@ -36,25 +36,6 @@
   max-width: 460px;
 }
 
-.invite-form {
-  display: grid;
-  gap: 10px;
-  margin-top: 34px;
-  text-align: left;
-}
-
-.invite-form label {
-  font-weight: 700;
-}
-.invite-form input {
-  width: 100%;
-}
-
-.invite-form .primary-button {
-  margin-top: 8px;
-  width: 100%;
-}
-
 .form-error {
   color: #a84343;
   font-size: 0.92rem;
@@ -84,9 +65,6 @@
 .no-household-content .divider {
   margin: 30px 0;
 }
-.no-household-content .secondary-button {
-  width: 100%;
-}
 
 @media (max-width: 760px) {
   .household-card,
@@ -99,29 +77,6 @@
     align-items: flex-start;
     flex-direction: column;
     gap: 18px;
-  }
-
-  .board-section .announcement-message {
-    white-space: normal;
-  }
-
-  .board-row {
-    grid-template-columns: 1fr;
-  }
-  .board-labels {
-    display: none;
-  }
-
-  .board-row > div {
-    border-bottom: 1px solid var(--border);
-    border-right: 0;
-  }
-
-  .board-row > :last-child {
-    border-bottom: 0;
-  }
-  .roommate-name {
-    min-height: auto;
   }
 
   .profile-layout {
@@ -150,9 +105,6 @@
   }
   .status-select {
     width: 100%;
-  }
-  .profile-hero {
-    align-items: flex-start;
   }
   .profile-detail {
     align-items: flex-start;

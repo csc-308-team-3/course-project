@@ -1,0 +1,25 @@
+.weekPicker {
+  display: inline-block;
+  position: relative;
+}
+
+.weekSelector {
+  appearance: none;
+  background: #f5f7f4;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 700;
+  padding: 10px 42px 10px 14px;
+}
+
+.dropdownArrow {
+  color: var(--green);
+  font-size: 0.75rem;
+  pointer-events: none;
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+}

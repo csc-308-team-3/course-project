@@ -1,0 +1,48 @@
+.picker {
+  border: 0;
+  margin: 28px 0 20px;
+  padding: 0;
+}
+
+.picker legend {
+  color: var(--text);
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.option {
+  align-items: center;
+  background: #f5f7f4;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  margin: 8px 0;
+  padding: 13px 15px;
+}
+
+.option input {
+  margin: 0;
+  width: auto;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.actions button {
+  width: auto;
+}
+
+@media (max-width: 560px) {
+  .actions {
+    flex-direction: column;
+  }
+
+  .actions button {
+    width: 100%;
+  }
+}

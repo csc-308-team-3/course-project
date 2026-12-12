@@ -11,7 +11,9 @@ import NoHouseholdPage from './pages/NoHouseholdPage';
 import ProfilePage from './pages/ProfilePage';
 import RegisterPage from './pages/RegisterPage';
 import AwardsPage from './pages/AwardsPage';
+import AddChorePage from './pages/AddChorePage';
 import BoardOfShamePage from './pages/BoardOfShamePage';
+import SkipTicketsPage from './pages/SkipTicketsPage';
 
 function HouseholdRoute({ children }) {
   const { user } = useAuth();
@@ -79,6 +81,16 @@ function App() {
                 }
               />
               <Route
+                path="/household/chores/new"
+                element={
+                  <ProtectedRoute>
+                    <HouseholdRoute>
+                      <AddChorePage />
+                    </HouseholdRoute>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/calendar"
                 element={
                   <ProtectedRoute>
@@ -87,10 +99,12 @@ function App() {
                 }
               />
               <Route
-                path="/chores/:choreId"
+                path="/chores/:instanceId"
                 element={
                   <ProtectedRoute>
-                    <ChoreDetailsPage />
+                    <HouseholdRoute>
+                      <ChoreDetailsPage />
+                    </HouseholdRoute>
                   </ProtectedRoute>
                 }
               />
@@ -110,6 +124,16 @@ function App() {
                   <ProtectedRoute>
                     <HouseholdRoute>
                       <BoardOfShamePage />
+                    </HouseholdRoute>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/skip-tickets"
+                element={
+                  <ProtectedRoute>
+                    <HouseholdRoute>
+                      <SkipTicketsPage />
                     </HouseholdRoute>
                   </ProtectedRoute>
                 }
