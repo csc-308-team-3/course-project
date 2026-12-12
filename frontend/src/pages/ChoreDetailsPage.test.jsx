@@ -137,3 +137,28 @@ test('hides the swap action for completed chores', async () => {
   expect(screen.queryByRole('link', { name: 'Request swap' })).toBeNull();
   expect(getOutgoingChoreSwapRequests).not.toHaveBeenCalled();
 });
+
+test('links to the completion history of the chore', async () => {
+  getChoreInstanceDetails.mockResolvedValue({
+    instanceId: 'instance-id',
+    choreId: 'chore-id',
+    title: 'Wash dishes',
+    assigneeId: 'other-user',
+    assigneeName: 'Alex',
+    status: 'assigned',
+    dueDate: '2026-12-13',
+    estimatedDuration: 10,
+    recurrenceFrequency: 'weekly',
+  });
+  render(
+    <MemoryRouter initialEntries={['/chores/instance-id']}>
+      <Routes>
+        <Route path="/chores/:instanceId" element={<ChoreDetailsPage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+
+  expect(
+    await screen.findByRole('link', { name: 'View completion history' }),
+  ).toHaveAttribute('href', '/household/chores/chore-id/history');
+});

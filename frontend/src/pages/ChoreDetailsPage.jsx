@@ -207,6 +207,15 @@ function ChoreDetailsPage() {
             <p>{chore.instructions}</p>
           </section>
 
+          {chore.choreId && (
+            <Link
+              className="back-button"
+              to={`/household/chores/${chore.choreId}/history`}
+            >
+              View completion history
+            </Link>
+          )}
+
           {chore.instanceId === instanceId && user?.id === chore.assigneeId && (
             <div className="chore-details-actions">
               <button
