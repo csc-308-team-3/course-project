@@ -12,6 +12,8 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import ChoreStatisticsPage from './ChoreStatisticsPage';
 import ChoreHistoryPage from './ChoreHistoryPage';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+
 const context = vi.hoisted(() => ({
   household: {},
 }));
@@ -124,7 +126,7 @@ test('displays monthly totals and members with zero completions', async () => {
   expect(within(table).getByRole('row', { name: 'Sam 0' })).toBeInTheDocument();
 
   expect(fetchMock).toHaveBeenCalledWith(
-    `/api/households/${HOUSE}/chore-statistics?month=2026-10`,
+    `${API_BASE_URL}/api/households/${HOUSE}/chore-statistics?month=2026-10`,
     expect.objectContaining({
       credentials: 'include',
       signal: expect.any(AbortSignal),
@@ -152,7 +154,7 @@ test('changing month requests and displays the new month', async () => {
   ).not.toBeInTheDocument();
 
   expect(fetchMock.mock.calls[1][0]).toBe(
-    `/api/households/${HOUSE}/chore-statistics?month=2026-11`,
+    `${API_BASE_URL}/api/households/${HOUSE}/chore-statistics?month=2026-11`,
   );
 });
 
@@ -271,7 +273,7 @@ test('changing households hides old results while loading', async () => {
 
   await waitFor(() => {
     expect(fetchMock).toHaveBeenCalledWith(
-      `/api/households/${OTHER_HOUSE}/chore-statistics?month=2026-10`,
+      `${API_BASE_URL}/api/households/${OTHER_HOUSE}/chore-statistics?month=2026-10`,
       expect.any(Object),
     );
   });
@@ -374,7 +376,7 @@ test('history pagination requests the correct offset', async () => {
   await screen.findByRole('rowheader', { name: 'Older roommate' });
 
   expect(fetchMock.mock.calls[1][0]).toBe(
-    `/api/households/${HOUSE}/chores/${CHORE}/history?limit=50&offset=50`,
+    `${API_BASE_URL}/api/households/${HOUSE}/chores/${CHORE}/history?limit=50&offset=50`,
   );
   expect(screen.getByText('Page 2')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
@@ -384,6 +386,21 @@ test('history pagination requests the correct offset', async () => {
   await screen.findByRole('rowheader', { name: 'Roommate 0' });
 
   expect(fetchMock.mock.calls[2][0]).toBe(
-    `/api/households/${HOUSE}/chores/${CHORE}/history?limit=50&offset=0`,
+    `${API_BASE_URL}/api/households/${HOUSE}/chores/${CHORE}/history?limit=50&offset=0`,
   );
+});
+
+test('shows a readable error when the server does not return JSON', async () => {
+  fetchMock.mockResolvedValue(
+    new Response('<!doctype html><html></html>', {
+      status: 404,
+      headers: { 'Content-Type': 'text/html' },
+    }),
+  );
+
+  renderPage();
+
+  expect(
+    await screen.findByText('Unable to load chore information.'),
+  ).toBeInTheDocument();
 });
