@@ -13,6 +13,7 @@ import {
   updateNotificationPreferences,
 } from '../services/notifications';
 import { getProfile, updateProfile } from '../services/profile';
+import ThemePreference from '../components/profile/ThemePreference';
 
 function ProfilePage() {
   const navigate = useNavigate();
@@ -235,6 +236,7 @@ function ProfilePage() {
               <h2>Preferences</h2>
 
               <div className="settings-list">
+                <ThemePreference />
                 <button
                   type="button"
                   className="setting-row"

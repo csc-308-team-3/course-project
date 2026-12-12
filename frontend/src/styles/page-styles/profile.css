@@ -32,7 +32,7 @@
 }
 
 .profile-info-card {
-  background: #f5f7f4;
+  background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 22px;
@@ -45,7 +45,7 @@
 
 .setting-row {
   align-items: center;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 11px;
   color: var(--text);
@@ -69,7 +69,7 @@
   padding: 18px;
   border: 1px solid var(--border-color, #d7e3df);
   border-radius: 16px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .notification-preferences-form h3 {
@@ -90,7 +90,7 @@
 
 .notification-toggle input[type='checkbox'] {
   appearance: none;
-  background: #ffffff;
+  background: var(--surface);
   border: 2px solid var(--border);
   border-radius: 4px;
   cursor: pointer;
@@ -120,7 +120,7 @@
 }
 
 .notification-minutes input {
-  color-scheme: light;
+  color-scheme: inherit;
   max-width: 120px;
   padding: 8px;
 }

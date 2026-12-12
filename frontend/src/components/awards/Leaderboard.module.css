@@ -1,5 +1,5 @@
 .leaderboardCard {
-  background: #f5f7f4;
+  background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 18px;
   overflow: hidden;
@@ -20,7 +20,7 @@
 }
 
 .leaderboardHeading > span {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
   color: var(--muted-text);
@@ -36,7 +36,7 @@
 }
 
 .leaderboardLabels {
-  background: rgba(223, 242, 233, 0.55);
+  background: var(--mint);
   color: var(--muted-text);
   font-size: 0.75rem;
   font-weight: 800;
@@ -51,7 +51,7 @@
 
 .leaderboardRow {
   align-items: center;
-  background: white;
+  background: var(--surface);
   border-top: 1px solid var(--border);
   padding: 15px 24px;
 }

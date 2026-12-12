@@ -53,7 +53,7 @@
 }
 
 .history-table thead {
-  background: #edf5ef;
+  background: var(--soft-green);
 }
 
 .history-pagination,

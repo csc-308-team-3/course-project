@@ -1,0 +1,155 @@
+:root {
+  color-scheme: light;
+  --bg: #f5f7f4;
+  --text-h: var(--text);
+  --surface: #fff;
+  --surface-soft: #f5f7f4;
+  --card-surface: rgba(255, 255, 255, 0.97);
+  --card-border: rgba(255, 255, 255, 0.65);
+  --button-bg: #347c61;
+  --button-text: #fff;
+  --focus: #347c61;
+  --label-text: #314440;
+  --brand-text: #277052;
+  --eyebrow-text: #4f8a71;
+  --danger: #a33d3d;
+  --danger-bg: #fff0f0;
+  --warning-text: #a5591c;
+  --warning-bg: #fff4e5;
+  --todo-bg: #e8f3fc;
+  --due-bg: #fff2d6;
+  --todo-text: #4b91c9;
+  --due-text: #bd8a1c;
+  --complete-text: #58963d;
+  --success-bg: #edf8ef;
+  --success-text: #234c2c;
+  --soft-green: #edf6f0;
+  --hover-green: #dceee2;
+  --earned-bg: #e3f2e6;
+  --badge-bg: #edf0ed;
+  --badge-text: #405044;
+  --earned-badge-bg: #c4e3cc;
+  --earned-badge-text: #20492a;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111c19;
+  --forest: #0c1714;
+  --forest-light: #182b24;
+  --green: #91dbb6;
+  --mint: #243e31;
+  --gold: #665031;
+  --text: #edf5f0;
+  --text-h: #edf5f0;
+  --muted-text: #b6c8bd;
+  --border: #536b5d;
+  --surface: #1c2b23;
+  --surface-soft: #25382d;
+  --card-surface: #18271f;
+  --card-border: #536b5d;
+  --button-bg: #347c61;
+  --button-text: #fff;
+  --focus: #a6edc7;
+  --label-text: #edf5f0;
+  --brand-text: #a6edc7;
+  --eyebrow-text: #a6edc7;
+  --danger: #ffb4ac;
+  --danger-bg: #462722;
+  --warning-text: #ffd099;
+  --warning-bg: #493521;
+  --todo-bg: #233f53;
+  --due-bg: #4a3b21;
+  --todo-text: #a9d6ff;
+  --due-text: #ffda8a;
+  --complete-text: #b1eaa0;
+  --success-bg: #253e2c;
+  --success-text: #c3f0ca;
+  --soft-green: #25382d;
+  --hover-green: #304d3c;
+  --earned-bg: #253e2c;
+  --badge-bg: #304039;
+  --badge-text: #d3e3d8;
+  --earned-badge-bg: #34583e;
+  --earned-badge-text: #d5f7dc;
+  --code-bg: #25382d;
+}
+
+:root {
+  /* Existing components use both naming conventions. */
+  --text-primary: var(--text);
+  --border-color: var(--border);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.app-card {
+  background: var(--card-surface);
+  border-color: var(--card-border);
+}
+
+.primary-button,
+.small-primary-button {
+  background: var(--button-bg);
+  color: var(--button-text);
+}
+
+label {
+  color: var(--label-text);
+}
+
+.eyebrow {
+  color: var(--eyebrow-text);
+}
+
+.brand-mark {
+  color: var(--brand-text);
+}
+
+:where(input, select, textarea) {
+  color-scheme: inherit;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted-text);
+  opacity: 1;
+}
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.theme-preference {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+}
+
+.theme-preference label {
+  margin: 0;
+}
+
+.theme-preference select {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  padding: 10px;
+  width: 100%;
+}
+
+.theme-preference p {
+  color: var(--muted-text);
+  font-size: 0.85rem;
+  margin: 0;
+}

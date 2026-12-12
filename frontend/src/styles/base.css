@@ -13,7 +13,7 @@
   --text: #203633;
   --muted-text: #62706d;
   --border: #d9e2dc;
-  background: #f5f7f4;
+  background: var(--surface-soft);
   color: var(--text);
   font-family: Inter, Arial, sans-serif;
 }
@@ -73,7 +73,7 @@ select {
   align-items: center;
   background: var(--mint);
   border-radius: 14px;
-  color: #277052;
+  color: var(--brand-text);
   display: flex;
   font-size: 28px;
   height: 52px;
@@ -83,7 +83,7 @@ select {
 }
 
 .eyebrow {
-  color: #4f8a71;
+  color: var(--eyebrow-text);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.13em;
@@ -104,7 +104,7 @@ select {
 }
 
 label {
-  color: #314440;
+  color: var(--label-text);
   display: block;
   font-size: 0.9rem;
   font-weight: 700;
@@ -112,7 +112,7 @@ label {
 }
 
 input {
-  background: #f5f7f4;
+  background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 12px;
   color: var(--text);
@@ -153,9 +153,9 @@ input:focus {
 }
 
 .secondary-button {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--border);
-  color: #314440;
+  color: var(--label-text);
 }
 
 .secondary-button:disabled {

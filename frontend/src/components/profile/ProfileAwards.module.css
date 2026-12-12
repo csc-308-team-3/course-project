@@ -1,6 +1,6 @@
 .card {
   align-self: start;
-  background: #f5f7f4;
+  background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 22px;
@@ -23,14 +23,14 @@
 
 .item,
 .earnedItem {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 11px;
   padding: 12px;
 }
 
 .earnedItem {
-  background: #e3f2e6;
+  background: var(--earned-bg);
   border-color: #81a68a;
 }
 
@@ -49,17 +49,17 @@
 }
 
 .status {
-  background: #edf0ed;
+  background: var(--badge-bg);
   border-radius: 999px;
-  color: #405044;
+  color: var(--badge-text);
   font-size: 0.8rem;
   font-weight: 700;
   padding: 2px 8px;
 }
 
 .earnedItem .status {
-  background: #c4e3cc;
-  color: #20492a;
+  background: var(--earned-badge-bg);
+  color: var(--earned-badge-text);
 }
 
 .list p {

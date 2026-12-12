@@ -1,5 +1,5 @@
 .grid {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
   display: grid;
@@ -8,7 +8,7 @@
 }
 
 .dayName {
-  background: #f5f7f4;
+  background: var(--surface-soft);
   color: var(--muted-text);
   font-size: 0.8rem;
   font-weight: 800;

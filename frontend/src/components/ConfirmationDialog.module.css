@@ -10,7 +10,7 @@
 }
 
 .panel {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
   box-shadow: 0 20px 45px rgba(8, 30, 26, 0.3);

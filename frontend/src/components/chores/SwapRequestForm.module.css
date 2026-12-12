@@ -12,7 +12,7 @@
 
 .option {
   align-items: center;
-  background: #f5f7f4;
+  background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 12px;
   cursor: pointer;

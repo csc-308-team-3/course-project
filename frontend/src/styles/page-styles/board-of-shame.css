@@ -36,7 +36,7 @@
 
 .shame-tally-item {
   align-items: center;
-  background: #fff4e5;
+  background: var(--warning-bg);
   border: 1px solid var(--gold);
   border-radius: 16px;
   display: flex;
@@ -45,7 +45,7 @@
 }
 
 .shame-tally-item strong {
-  color: #a5591c;
+  color: var(--warning-text);
   font-size: 1.4rem;
 }
 
@@ -59,7 +59,7 @@
 }
 
 .shame-list {
-  background: #f5f7f4;
+  background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 18px;
   overflow: hidden;
@@ -73,7 +73,7 @@
 }
 
 .shame-list-labels {
-  background: rgba(223, 242, 233, 0.55);
+  background: var(--mint);
   color: var(--muted-text);
   font-size: 0.75rem;
   font-weight: 800;
@@ -84,7 +84,7 @@
 
 .shame-row {
   align-items: center;
-  background: white;
+  background: var(--surface);
   border-top: 1px solid var(--border);
   color: var(--text);
   padding: 15px 24px;
@@ -100,8 +100,8 @@
 }
 
 .shame-status-open {
-  background: #fde8e4;
-  color: #a33a25;
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 
 .shame-status-late {
