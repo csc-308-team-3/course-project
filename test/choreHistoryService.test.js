@@ -297,3 +297,89 @@ test('rolls back and releases the connection after a database error', async () =
   expect(client.query).toHaveBeenLastCalledWith('ROLLBACK');
   expect(client.release).toHaveBeenCalledTimes(1);
 });
+
+test.each([
+  [
+    '2026-12',
+    '2026-12-01T00:00:00.000Z',
+    '2026-12-31T23:59:59.999Z',
+    '2027-01-01T00:00:00.000Z',
+  ],
+  [
+    '2028-02',
+    '2028-02-01T00:00:00.000Z',
+    '2028-02-29T23:59:59.999Z',
+    '2028-03-01T00:00:00.000Z',
+  ],
+])(
+  'aggregates boundary completions correctly for %s',
+  async (month, first, last, nextMonth) => {
+    await addInstance({ completedAt: first });
+    await addInstance({ completedAt: last });
+    await addInstance({ completedAt: nextMonth });
+
+    const result = await service.getMonthlyStatistics(
+      ALEX,
+      HOUSE,
+      getMonthRange(month),
+    );
+
+    expect(result.members).toEqual([
+      { memberId: ALEX, memberName: 'Alex', completedCount: 2 },
+      { memberId: SAM, memberName: 'Sam', completedCount: 0 },
+    ]);
+  },
+);
+
+test('undoing a completion removes it from statistics and history', async () => {
+  const id = await addInstance({
+    status: 'complete',
+    completedAt: '2026-10-15T12:00:00.000Z',
+  });
+
+  // matches what PATCH .../completion with { completed: false } stores
+  await pool.query(
+    `UPDATE chore_instances
+     SET status = 'assigned', completed_at = NULL
+     WHERE id = $1`,
+    [id],
+  );
+
+  const statistics = await service.getMonthlyStatistics(
+    ALEX,
+    HOUSE,
+    getMonthRange('2026-10'),
+  );
+  const history = await service.getChoreHistory(ALEX, HOUSE, CHORE, PAGE);
+
+  expect(
+    statistics.members.find((member) => member.memberId === ALEX),
+  ).toMatchObject({ completedCount: 0 });
+  expect(history.history).toEqual([]);
+});
+
+test('history pages do not repeat entries with identical timestamps', async () => {
+  const firstId = await addInstance({
+    completedAt: '2026-10-15T12:00:00.000Z',
+  });
+  const secondId = await addInstance({
+    completedAt: '2026-10-15T12:00:00.000Z',
+  });
+
+  const firstPage = await service.getChoreHistory(ALEX, HOUSE, CHORE, {
+    limit: 1,
+    offset: 0,
+  });
+  const secondPage = await service.getChoreHistory(ALEX, HOUSE, CHORE, {
+    limit: 1,
+    offset: 1,
+  });
+
+  const ids = [
+    firstPage.history[0].instanceId,
+    secondPage.history[0].instanceId,
+  ];
+
+  expect(new Set(ids).size).toBe(2);
+  expect(ids.slice().sort()).toEqual([firstId, secondId].sort());
+});

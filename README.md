@@ -150,6 +150,25 @@ awards points. History reads `chore_instances.completed_at`, so undoing a
 completion removes it from history. Legacy completed records without
 timestamps are excluded, and deleting a chore deletes its history.
 
+### History/statistics testing
+
+Run backend tests:
+
+    npm test
+
+Run frontend tests:
+
+    npm --prefix frontend test
+
+Backend coverage includes household authorization, completion history,
+repeat completion, monthly aggregation, UTC boundaries, and pagination.
+
+Frontend coverage includes summaries, empty/error states, retry,
+history pagination, household changes, and obsolete request handling.
+
+These tests use pg-mem and simulated HTTP responses. They do not
+replace live PostgreSQL or real session-cookie integration testing.
+
 ## Figma Storyboard Link
 
 https://www.figma.com/proto/U7m0HnNWwKcZakiTlvs2xr/Wireframe-Example?node-id=0-1&t=qmyFBSCaSR7sL4gN-1
