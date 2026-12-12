@@ -1,0 +1,41 @@
+/*
+ * Household chore-board styles.
+ * Controls the weekly board, week selector, group code,
+ * roommate rows, task cards, and chore-status colors.
+ */
+
+.household-page {
+  align-items: flex-start;
+  overflow: auto;
+}
+
+.household-card {
+  max-width: 1160px;
+  padding: 30px 38px 42px;
+}
+
+.board-section {
+  border-top: 1px solid var(--border);
+  padding-top: 28px;
+}
+
+.section-heading {
+  gap: 24px;
+}
+
+.section-heading > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.small-primary-button {
+  background: var(--green);
+  border: 0;
+  border-radius: 10px;
+  color: white;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-weight: 800;
+  padding: 11px 15px;
+  white-space: nowrap;
+}

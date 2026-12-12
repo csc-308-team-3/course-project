@@ -1,0 +1,72 @@
+/*
+ * Awards page styles.
+ * Controls award cards, award lists, empty states,
+ * and related household achievement content.
+ */
+
+.awards-page {
+  align-items: flex-start;
+  overflow: auto;
+}
+
+.awards-page-card {
+  max-width: 1040px;
+  padding: 30px 38px 42px;
+}
+
+.awards-content {
+  margin: 52px auto 0;
+  max-width: 800px;
+}
+
+.awards-intro {
+  text-align: center;
+}
+
+.awards-intro .page-subtitle {
+  margin-bottom: 30px;
+}
+
+.awards-empty-state {
+  margin: 90px auto 50px;
+  max-width: 570px;
+  text-align: center;
+}
+
+.awards-empty-icon {
+  align-items: center;
+  background: var(--mint);
+  border-radius: 50%;
+  display: flex;
+  font-size: 2rem;
+  height: 88px;
+  justify-content: center;
+  margin: 0 auto 22px;
+  width: 88px;
+}
+
+.awards-empty-state .page-subtitle {
+  margin-bottom: 30px;
+}
+
+.awards-join-button {
+  display: inline-block;
+  max-width: 300px;
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .awards-page-card {
+    padding: 24px 18px;
+  }
+
+  .awards-content {
+    margin-top: 40px;
+  }
+}
+
+@media (max-width: 560px) {
+  .awards-empty-state {
+    margin-top: 55px;
+  }
+}

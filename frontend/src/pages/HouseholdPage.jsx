@@ -1,6 +1,21 @@
 import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import HouseholdHeader from '../components/household/HouseholdHeader';
+import WeekSelector from '../components/household/WeekSelector';
+import IncomingSwapRequests from '../components/household/IncomingSwapRequests';
+import WeeklyChoreBoard from '../components/household/WeeklyChoreBoard';
+import WeeklyAnnouncement from '../components/household/WeeklyAnnouncement';
 import Navbar from '../components/Navbar';
+import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
+import {
+  cancelChoreSwapRequest,
+  getIncomingChoreSwapRequests,
+  getOutgoingChoreSwapRequests,
+  respondToChoreSwapRequest,
+} from '../services/choreSwapRequests';
+
+const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
 function formatDate(date) {
   const year = date.getFullYear();
@@ -45,10 +60,10 @@ function formatWeekLabel(weekStart) {
   return `Week of ${startLabel} – ${endLabel}`;
 }
 
-function getWeekOptions() {
+function getWeekOptions(selectedWeek) {
   const currentWeekStart = getCurrentWeekStart();
 
-  return [-2, -1, 0, 1, 2].map((weekOffset) => {
+  const options = [-2, -1, 0, 1, 2].map((weekOffset) => {
     const weekStart = addDays(currentWeekStart, weekOffset * 7);
 
     return {
@@ -56,18 +71,42 @@ function getWeekOptions() {
       label: formatWeekLabel(weekStart),
     };
   });
+
+  // A newly created chore can be due outside the default range, so keep its
+  // week selectable after returning from the Add Chore page.
+  if (!options.some((option) => option.value === selectedWeek)) {
+    const [year, month, day] = selectedWeek.split('-').map(Number);
+    options.push({
+      value: selectedWeek,
+      label: formatWeekLabel(new Date(year, month - 1, day)),
+    });
+    options.sort((a, b) => a.value.localeCompare(b.value));
+  }
+
+  return options;
 }
 
 function HouseholdPage() {
-  const weekOptions = getWeekOptions();
-  const [selectedWeek, setSelectedWeek] = useState(() =>
-    formatDate(getCurrentWeekStart()),
+  const location = useLocation();
+  const [selectedWeek, setSelectedWeek] = useState(
+    () => location.state?.weekStart ?? formatDate(getCurrentWeekStart()),
   );
+  const weekOptions = getWeekOptions(selectedWeek);
   const [board, setBoard] = useState(null);
   const [boardError, setBoardError] = useState('');
   const [boardLoading, setBoardLoading] = useState(true);
+  const [boardVersion, setBoardVersion] = useState(0);
+  const [incomingChoreSwapRequests, setIncomingChoreSwapRequests] = useState(
+    [],
+  );
+  const [outgoingChoreSwapRequests, setOutgoingChoreSwapRequests] = useState(
+    [],
+  );
+  const [choreSwapRequestError, setChoreSwapRequestError] = useState('');
+  const [choreSwapRequestVersion, setChoreSwapRequestVersion] = useState(0);
   const { household } = useHousehold();
-  const [copyMessage, setCopyMessage] = useState('');
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     async function loadBoard() {
@@ -76,7 +115,7 @@ function HouseholdPage() {
 
       try {
         const response = await fetch(
-          `/api/households/${household.id}/chore-board?weekStart=${selectedWeek}`,
+          `${apiBaseUrl}/api/households/${household.id}/chore-board?weekStart=${selectedWeek}`,
           { credentials: 'include' },
         );
         const data = await response.json();
@@ -95,29 +134,48 @@ function HouseholdPage() {
     }
 
     loadBoard();
-  }, [household.id, selectedWeek]);
+  }, [household.id, selectedWeek, boardVersion]);
 
-  async function handleCopyCode() {
-    try {
-      await navigator.clipboard.writeText(household.inviteCode);
-      setCopyMessage('Copied!');
-    } catch {
-      setCopyMessage('Copy failed');
+  useEffect(() => {
+    async function loadChoreSwapRequests() {
+      try {
+        const [incoming, outgoing] = await Promise.all([
+          getIncomingChoreSwapRequests(household.id),
+          getOutgoingChoreSwapRequests(household.id),
+        ]);
+        setIncomingChoreSwapRequests(incoming.choreSwapRequests);
+        setOutgoingChoreSwapRequests(outgoing.choreSwapRequests);
+      } catch (error) {
+        setChoreSwapRequestError(error.message);
+      }
     }
 
-    window.setTimeout(() => setCopyMessage(''), 2000);
+    loadChoreSwapRequests();
+  }, [household.id, choreSwapRequestVersion]);
+
+  async function respondToRequest(requestId, action) {
+    setChoreSwapRequestError('');
+
+    try {
+      await respondToChoreSwapRequest(household.id, requestId, action);
+    } catch (error) {
+      setChoreSwapRequestError(error.message);
+    } finally {
+      setChoreSwapRequestVersion((version) => version + 1);
+      setBoardVersion((version) => version + 1);
+    }
   }
 
-  function statusClass(status) {
-    if (status === 'todo') return 'todo-task';
-    if (status === 'due') return 'due-task';
-    return 'complete-task';
-  }
+  async function cancelRequest(requestId) {
+    setChoreSwapRequestError('');
 
-  function statusMessage(chore, status) {
-    return status === 'complete'
-      ? `Completed ${chore.dueDate}`
-      : `Due ${chore.dueDate}`;
+    try {
+      await cancelChoreSwapRequest(household.id, requestId);
+    } catch (error) {
+      setChoreSwapRequestError(error.message);
+    } finally {
+      setChoreSwapRequestVersion((version) => version + 1);
+    }
   }
 
   return (
@@ -130,108 +188,62 @@ function HouseholdPage() {
       <section className="app-card household-card">
         <Navbar />
 
-        <section className="board-intro">
-          <p className="eyebrow">HOUSEHOLD CHORE BOARD</p>
-          <h1 className="board-title">{household.name}</h1>
+        {location.state?.choreCreated && (
+          <p className="chore-success" role="status">
+            Chore created successfully.
+          </p>
+        )}
 
-          <div className="board-details">
-            <div className="week-picker">
-              <select
-                className="week-selector"
-                value={selectedWeek}
-                onChange={(event) => setSelectedWeek(event.target.value)}
-                aria-label="Choose a week"
-              >
-                {weekOptions.map((week) => (
-                  <option key={week.value} value={week.value}>
-                    {week.label}
-                  </option>
-                ))}
-              </select>
-
-              <span className="dropdown-arrow" aria-hidden="true">
-                ▼
-              </span>
-            </div>
-
-            <p className="group-code">
-              Group code: <strong>{household.inviteCode}</strong>
-              <button
-                type="button"
-                className="copy-code-button"
-                onClick={handleCopyCode}
-                title={copyMessage || 'Copy group code'}
-                aria-label={copyMessage || 'Copy group code'}
-              >
-                {copyMessage === 'Copied!' ? '✓' : '⧉'}
-              </button>
-            </p>
-          </div>
-        </section>
+        <HouseholdHeader
+          name={household.name}
+          inviteCode={household.inviteCode}
+        >
+          <WeekSelector
+            selectedWeek={selectedWeek}
+            weekOptions={weekOptions}
+            onChange={setSelectedWeek}
+          />
+        </HouseholdHeader>
 
         <section className="board-section">
           <div className="section-heading">
-            <div>
-              <p className="eyebrow">THIS WEEK'S ANNOUNCEMENT:</p>
-              <h2 className="announcement-message">
-                Please Chris Zielke fix the Wi-Fi!!!! We need it for the
-                presentation!
-              </h2>
-            </div>
+            <WeeklyAnnouncement
+              key={`${household.id}:${selectedWeek}`}
+              householdId={household.id}
+              weekStart={selectedWeek}
+            />
 
-            <button type="button" className="small-primary-button">
+            <Link
+              to="/household/chores/new"
+              className="small-primary-button"
+              style={{ textDecoration: 'none' }}
+            >
               + Add chore
-            </button>
+            </Link>
           </div>
 
-          <div className="chore-board">
-            <div className="board-row board-labels">
-              <p>Roommates</p>
-              <p className="todo-label">To Do</p>
-              <p className="due-label">Due Today</p>
-              <p className="complete-label">Complete</p>
-            </div>
+          {choreSwapRequestError && (
+            <p className="form-error">{choreSwapRequestError}</p>
+          )}
 
-            {boardLoading && (
-              <div className="board-row">
-                <div className="roommate-name">Loading chores...</div>
-              </div>
-            )}
+          <IncomingSwapRequests
+            requests={incomingChoreSwapRequests}
+            onRespond={respondToRequest}
+          />
 
-            {boardError && (
-              <div className="board-row">
-                <div className="roommate-name">{boardError}</div>
-              </div>
-            )}
-
-            {!boardLoading && !boardError && board.roommates.length === 0 && (
-              <div className="board-row">
-                <div className="roommate-name">No chores for this week.</div>
-              </div>
-            )}
-
-            {board?.roommates.map((roommate) => (
-              <div className="board-row" key={roommate.id}>
-                <div className="roommate-name">{roommate.name}</div>
-
-                {['todo', 'due', 'complete'].map((status) => (
-                  <div key={status}>
-                    {roommate.chores[status].map((chore) => (
-                      <div
-                        className={`task-card ${statusClass(status)}`}
-                        key={chore.id}
-                      >
-                        <div>
-                          <h3>{chore.title}</h3>
-                          <p>{statusMessage(chore, status)}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
+          <WeeklyChoreBoard
+            board={board}
+            loading={boardLoading}
+            error={boardError}
+            userId={user?.id}
+            outgoingRequests={outgoingChoreSwapRequests}
+            onCancelRequest={cancelRequest}
+            onSwap={(chore) =>
+              navigate(`/household/chore-swap-requests/${chore.id}`, {
+                state: { chore },
+              })
+            }
+          />
         </section>
       </section>
     </main>

@@ -1,0 +1,12 @@
+.calendar-card {
+  min-height: 900px;
+}
+
+.calendar-intro {
+  margin-bottom: 34px;
+}
+
+.calendar-section {
+  border-top: 1px solid var(--border);
+  padding-top: 28px;
+}

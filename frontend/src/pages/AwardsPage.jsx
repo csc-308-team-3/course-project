@@ -1,21 +1,44 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Leaderboard from '../components/awards/Leaderboard';
+import PointsSummary from '../components/awards/PointsSummary';
 import Navbar from '../components/Navbar';
-import { useHousehold } from '../context/HouseholdContext';
-
-const leaderboard = [
-  {
-    rank: 1,
-    name: 'Chris Zielke',
-    initials: 'CZ',
-    points: '1,345',
-    medal: '🥇',
-  },
-  { rank: 2, name: 'Gary Chiu', initials: 'GC', points: '1,200', medal: '🥈' },
-  { rank: 3, name: 'Omar Mohamed', initials: 'OM', points: '100', medal: '🥉' },
-];
+import { useAuth } from '../context/AuthContext';
+import { getLeaderboard } from '../services/leaderboard';
 
 function AwardsPage() {
-  const { hasHousehold } = useHousehold();
+  const { user } = useAuth();
+  const [leaderboard, setLeaderboard] = useState(null);
+  const [error, setError] = useState('');
+  const householdId = user?.householdId;
+
+  useEffect(() => {
+    if (!householdId) {
+      setLeaderboard(null);
+      return;
+    }
+
+    async function loadLeaderboard() {
+      try {
+        setError('');
+        setLeaderboard(await getLeaderboard(householdId));
+      } catch (loadError) {
+        setLeaderboard(null);
+        setError(loadError.message);
+      }
+    }
+
+    loadLeaderboard();
+  }, [householdId]);
+
+  const currentMember = leaderboard?.members.find(
+    (member) => member.id === user?.id,
+  );
+  const leadingPoints = leaderboard?.members[0]?.points ?? 0;
+  const pointsBehind = Math.max(
+    leadingPoints - (currentMember?.points ?? 0),
+    0,
+  );
 
   return (
     <main className="app-page awards-page">
@@ -27,7 +50,7 @@ function AwardsPage() {
       <section className="app-card awards-page-card">
         <Navbar />
 
-        {hasHousehold ? (
+        {householdId ? (
           <section className="awards-content">
             <div className="awards-intro">
               <p className="eyebrow">HOUSEHOLD AWARDS</p>
@@ -38,51 +61,22 @@ function AwardsPage() {
               </p>
             </div>
 
-            <div className="points-summary">
-              <span className="points-icon">⭐</span>
-              <div>
-                <p>Your score</p>
-                <strong>1,200 points</strong>
-              </div>
-              <span className="points-message">
-                145 points from first place
-              </span>
-            </div>
+            {error && <p className="form-error">{error}</p>}
+            {!error && !leaderboard && <p>Loading leaderboard…</p>}
 
-            <section className="leaderboard-card">
-              <div className="leaderboard-heading">
-                <div>
-                  <p className="eyebrow">GARY CHIU&apos;S HOUSE</p>
-                  <h2>House leaderboard</h2>
-                </div>
-                <span>This month</span>
-              </div>
+            {leaderboard && (
+              <>
+                <PointsSummary
+                  score={currentMember?.points ?? 0}
+                  pointsBehind={pointsBehind}
+                />
 
-              <div className="leaderboard-labels">
-                <span>Rank</span>
-                <span>Roommate</span>
-                <span>Points</span>
-              </div>
-
-              {leaderboard.map((roommate) => (
-                <article className="leaderboard-row" key={roommate.name}>
-                  <span className="leaderboard-rank">
-                    {roommate.medal} {roommate.rank}
-                  </span>
-
-                  <div className="leaderboard-person">
-                    <span className="leaderboard-avatar">
-                      {roommate.initials}
-                    </span>
-                    <strong>{roommate.name}</strong>
-                  </div>
-
-                  <strong className="leaderboard-points">
-                    {roommate.points}
-                  </strong>
-                </article>
-              ))}
-            </section>
+                <Leaderboard
+                  householdName={leaderboard.householdName}
+                  members={leaderboard.members}
+                />
+              </>
+            )}
           </section>
         ) : (
           <section className="awards-empty-state">
@@ -93,7 +87,6 @@ function AwardsPage() {
               Join a household to earn points, celebrate chores, and climb the
               leaderboard with your roommates.
             </p>
-
             <Link
               className="primary-button awards-join-button"
               to="/no-household"

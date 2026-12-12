@@ -1,0 +1,43 @@
+.boardDetails {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+
+.groupCode {
+  color: var(--muted-text);
+  margin: 0;
+}
+
+.groupCode strong {
+  color: var(--text);
+}
+
+.copyCodeButton {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted-text);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 1.15rem;
+  justify-content: center;
+  margin-left: 6px;
+  padding: 4px 6px;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.copyCodeButton:hover {
+  background: #e8f2eb;
+  color: var(--text);
+}
+
+.copyCodeButton:focus-visible {
+  outline: 2px solid #5c9475;
+  outline-offset: 2px;
+}

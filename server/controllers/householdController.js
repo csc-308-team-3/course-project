@@ -23,6 +23,16 @@ function requireValidHouseholdId(request, response, next) {
   return next();
 }
 
+function requireHouseholdMember(request, response, next) {
+  if (request.user?.householdId !== request.params.householdId) {
+    return response
+      .status(403)
+      .json({ error: 'You are not a member of this household.' });
+  }
+
+  return next();
+}
+
 function handleError(response, error) {
   if (error instanceof householdService.HouseholdServiceError) {
     return response.status(error.status).json({ error: error.message });
@@ -109,6 +119,7 @@ module.exports = {
   joinHousehold,
   leaveHousehold,
   requireAuthenticatedUser,
+  requireHouseholdMember,
   requireValidHouseholdId,
   rotateInviteCode,
 };

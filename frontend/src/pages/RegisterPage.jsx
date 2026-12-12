@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { register } from '../services/auth';
-import '../styles/auth.css';
+import AuthLayout from '../components/auth/AuthLayout';
 
 function RegisterPage() {
   const navigate = useNavigate();
@@ -37,78 +37,75 @@ function RegisterPage() {
   }
 
   return (
-    <main className="app-page">
-      <div className="bubble bubble-one" />
-      <div className="bubble bubble-two" />
-      <div className="sparkle sparkle-one">✦</div>
-      <div className="sparkle sparkle-two">✦</div>
+    <AuthLayout
+      eyebrow="READY TO SHARE THE LOAD?"
+      subtitle="Let’s create your ChoreMate account, mate!"
+    >
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="name">Name</label>
+        <input
+          id="name"
+          type="text"
+          placeholder="Your name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          required
+        />
 
-      <section className="app-card auth-card">
-        <div className="brand-mark">⌂</div>
-        <p className="eyebrow">READY TO SHARE THE LOAD?</p>
-        <h1 className="page-title">ChoreMate</h1>
-        <p className="page-subtitle">
-          Let’s create your ChoreMate account, mate!
-        </p>
+        <label htmlFor="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          placeholder="name@example.com"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
 
-        <form onSubmit={handleSubmit}>
-          <label htmlFor="name">Name</label>
-          <input
-            id="name"
-            type="text"
-            placeholder="Your name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            required
-          />
+        <label htmlFor="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          placeholder="••••••••"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          minLength="8"
+          required
+        />
 
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            placeholder="name@example.com"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
+        <label htmlFor="confirm-password">Confirm Password</label>
+        <input
+          id="confirm-password"
+          type="password"
+          placeholder="••••••••"
+          value={confirmPassword}
+          onChange={(event) => setConfirmPassword(event.target.value)}
+          minLength="8"
+          required
+        />
 
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            type="password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            minLength="8"
-            required
-          />
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
 
-          <label htmlFor="confirm-password">Confirm Password</label>
-          <input
-            id="confirm-password"
-            type="password"
-            placeholder="••••••••"
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            minLength="8"
-            required
-          />
+        <button
+          type="submit"
+          className="primary-button"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? 'Creating account…' : 'Create Account'}
+        </button>
+      </form>
 
-          {error && <p className="form-error" role="alert">{error}</p>}
-
-          <button type="submit" className="primary-button" disabled={isSubmitting}>
-            {isSubmitting ? 'Creating account…' : 'Create Account'}
-          </button>
-        </form>
-
-        <p className="create-account">
-          Already have an account?{' '}
-          <button type="button" onClick={() => navigate('/')}>
-            Log in
-          </button>
-        </p>
-      </section>
-    </main>
+      <p className="create-account">
+        Already have an account?{' '}
+        <button type="button" onClick={() => navigate('/')}>
+          Log in
+        </button>
+      </p>
+    </AuthLayout>
   );
 }
 

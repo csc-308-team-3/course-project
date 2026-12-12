@@ -4,9 +4,7 @@ jest.mock('../server/db', () => ({
 
 const { newDb, DataType } = require('pg-mem');
 const { getPool } = require('../server/db');
-const {
-  getCalendarChores,
-} = require('../server/services/calendarService');
+const { getCalendarChores } = require('../server/services/calendarService');
 
 describe('calendar service with an in-memory PostgreSQL database', () => {
   test('returns only chores due within the selected date range', async () => {
@@ -116,24 +114,24 @@ describe('calendar service with an in-memory PostgreSQL database', () => {
       },
     ]);
 
-const garyChores = await getCalendarChores(chrisId, householdId, {
-  startDate: '2026-10-26',
-  endDate: '2026-11-01',
-  roommateId: garyId,
-});
+    const garyChores = await getCalendarChores(chrisId, householdId, {
+      startDate: '2026-10-26',
+      endDate: '2026-11-01',
+      roommateId: garyId,
+    });
 
-expect(garyChores).toEqual([
-  {
-    id: '88888888-8888-8888-8888-888888888888',
-    choreId: '55555555-5555-5555-5555-555555555555',
-    title: 'Buy groceries',
-    category: 'Shopping',
-    assigneeId: garyId,
-    assigneeName: 'Gary Chiu',
-    dueDate: '2026-10-29',
-    status: 'assigned',
-  },
-  ]);
+    expect(garyChores).toEqual([
+      {
+        id: '88888888-8888-8888-8888-888888888888',
+        choreId: '55555555-5555-5555-5555-555555555555',
+        title: 'Buy groceries',
+        category: 'Shopping',
+        assigneeId: garyId,
+        assigneeName: 'Gary Chiu',
+        dueDate: '2026-10-29',
+        status: 'assigned',
+      },
+    ]);
 
     await pool.end();
   });

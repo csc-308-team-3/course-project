@@ -1,0 +1,30 @@
+/*
+ * Shared signed-in page styles.
+ * Keeps the household board, profile, and awards pages aligned
+ * with consistent card sizing, page layout, form actions, and errors.
+ */
+
+.household-page,
+.profile-page,
+.awards-page {
+  align-items: flex-start;
+}
+
+.household-card,
+.profile-card,
+.awards-page-card {
+  margin: 0 auto;
+  max-width: 1040px;
+  min-height: calc(100vh - 72px);
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.form-error {
+  color: #b42318;
+  margin: 16px 0;
+}

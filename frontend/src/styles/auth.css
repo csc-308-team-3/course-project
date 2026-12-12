@@ -1,6 +1,8 @@
-.auth-card {
-  max-width: 460px;
-}
+/*
+ * Authentication page styles.
+ * Controls the login and registration card, password row,
+ * account links, divider, Google sign-in area, and related actions.
+ */
 
 .primary-button:disabled {
   cursor: not-allowed;
@@ -13,8 +15,7 @@
   justify-content: space-between;
 }
 
-.text-button,
-.create-account button {
+.text-button {
   background: none;
   border: 0;
   color: var(--green);
@@ -42,22 +43,4 @@
   font-size: 0.75rem;
   font-weight: 800;
   margin: 0;
-}
-
-.google-signin {
-  display: flex;
-  justify-content: center;
-  min-height: 40px;
-  width: 100%;
-}
-
-.google-signin > div {
-  width: 100%;
-}
-
-.create-account {
-  color: var(--muted-text);
-  font-size: 0.92rem;
-  margin: 25px 0 0;
-  text-align: center;
 }

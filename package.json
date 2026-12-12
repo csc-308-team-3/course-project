@@ -3,12 +3,17 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "jest": {
+    "testMatch": [
+      "<rootDir>/test/**/*.test.js"
+    ]
+  },
   "scripts": {
     "test": "jest --runInBand",
     "start": "node server/server.js",
     "dev": "node --watch server/server.js",
     "db:check": "node server/checkDatabase.js",
-    "lint": "eslint .",
+    "lint": "eslint . && npx prettier --check .",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "dev:all": "concurrently \"npm run dev\" \"npm --prefix frontend run dev\""
@@ -47,10 +52,5 @@
     "express-session": "^1.19.0",
     "google-auth-library": "^11.3.1",
     "pg": "^8.23.1"
-  },
-  "jest": {
-    "testMatch": [
-      "<rootDir>/test/**/*.test.js"
-    ]
   }
 }
