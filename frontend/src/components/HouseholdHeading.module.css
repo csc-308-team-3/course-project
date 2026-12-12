@@ -1,0 +1,12 @@
+.heading {
+  padding: 46px 0 32px;
+  text-align: center;
+}
+
+.title {
+  color: var(--text);
+  font-family: Georgia, serif;
+  font-size: clamp(2.8rem, 7vw, 5rem);
+  line-height: 1;
+  margin: 0 0 26px;
+}

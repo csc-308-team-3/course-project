@@ -47,65 +47,6 @@ async function withHouseholdMember(userId, householdId, work) {
   }
 }
 
-async function completeChoreInstance(userId, householdId, instanceId) {
-  return withHouseholdMember(userId, householdId, async (client) => {
-    const result = await client.query(
-      `SELECT
-         ci.id,
-         ci.assignee_id,
-         ci.status,
-         ci.completed_at
-       FROM chore_instances ci
-       JOIN chores c ON c.id = ci.chore_id
-       WHERE ci.id = $1
-         AND c.household_id = $2
-       FOR UPDATE`,
-      [instanceId, householdId],
-    );
-
-    const instance = result.rows[0];
-
-    // missing instances and instances in other households look identical
-    if (!instance) {
-      throw new ChoreHistoryServiceError(404, 'Chore instance not found.');
-    }
-
-    if (instance.assignee_id !== userId) {
-      throw new ChoreHistoryServiceError(
-        403,
-        'Only the assigned roommate can complete this chore.',
-      );
-    }
-
-    // do not invent a completion date for older completed records
-    if (
-      !instance.completed_at &&
-      ['complete', 'completed'].includes(instance.status)
-    ) {
-      throw new ChoreHistoryServiceError(
-        409,
-        'This completed chore has no recorded completion time.',
-      );
-    }
-
-    const updated = await client.query(
-      `UPDATE chore_instances
-       SET status = 'completed',
-           completed_at = COALESCE(completed_at, CURRENT_TIMESTAMP)
-       WHERE id = $1
-       RETURNING
-         id,
-         chore_id AS "choreId",
-         assignee_id AS "assigneeId",
-         status,
-         completed_at AS "completedAt"`,
-      [instanceId],
-    );
-
-    return { instance: updated.rows[0] };
-  });
-}
-
 async function getChoreHistory(
   userId,
   householdId,
@@ -184,7 +125,6 @@ async function getMonthlyStatistics(userId, householdId, range) {
 
 module.exports = {
   ChoreHistoryServiceError,
-  completeChoreInstance,
   getChoreHistory,
   getMonthlyStatistics,
 };

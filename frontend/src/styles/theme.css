@@ -12,5 +12,6 @@
 @import './page-styles/awards.css';
 @import './page-styles/shared-sign-in.css';
 @import './page-styles/calendar.css';
-@import './page-styles/announcements.css';
+@import './page-styles/add-chore.css';
 @import './page-styles/board-of-shame.css';
+@import './page-styles/skip-tickets.css';

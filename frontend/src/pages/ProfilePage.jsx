@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ProfileHeader from '../components/profile/ProfileHeader';
+import AccountDetails from '../components/profile/AccountDetails';
+import ProfileEditForm from '../components/profile/ProfileEditForm';
+import ConfirmationDialog from '../components/ConfirmationDialog';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
@@ -9,31 +13,10 @@ import {
 } from '../services/notifications';
 import { getProfile, updateProfile } from '../services/profile';
 
-function getInitials(name = '') {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .map((word) => word[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-}
-
-function formatMonthAndYear(dateValue) {
-  if (!dateValue) {
-    return 'Not in a household yet';
-  }
-
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(dateValue));
-}
-
 function ProfilePage() {
   const navigate = useNavigate();
   const { setUser } = useAuth();
-  const { hasHousehold, leaveHousehold } = useHousehold();
+  const { hasHousehold, household, leaveHousehold } = useHousehold();
 
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState({
@@ -49,6 +32,13 @@ function ProfilePage() {
   const [notificationSaving, setNotificationSaving] = useState(false);
   const [showNotificationPreferences, setShowNotificationPreferences] =
     useState(false);
+
+  const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
+  const [isLeavingHousehold, setIsLeavingHousehold] = useState(false);
+  const [leaveHouseholdError, setLeaveHouseholdError] = useState('');
+
+  const isLastHouseholdMember =
+    !household?.members || household.members.length <= 1;
 
   useEffect(() => {
     async function loadProfile() {
@@ -162,25 +152,43 @@ function ProfilePage() {
     }
   }
 
-  function handleLeaveHousehold() {
-    const householdName = profile?.household?.name ?? 'this household';
+  function openLeaveHouseholdDialog() {
+    setLeaveHouseholdError('');
+    setIsLeaveDialogOpen(true);
+  }
 
-    const shouldLeave = window.confirm(
-      `Are you sure you want to leave ${householdName}?`,
-    );
+  function closeLeaveHouseholdDialog() {
+    if (!isLeavingHousehold) {
+      setIsLeaveDialogOpen(false);
+    }
+  }
 
-    if (shouldLeave) {
-      // This currently changes only frontend state.
-      // Do not present it as permanent until a backend leave-household endpoint exists.
-      leaveHousehold();
+  async function confirmLeaveHousehold() {
+    setIsLeavingHousehold(true);
+    setLeaveHouseholdError('');
+
+    try {
+      await leaveHousehold();
       navigate('/no-household');
+    } catch (leaveError) {
+      setLeaveHouseholdError(leaveError.message);
+    } finally {
+      setIsLeavingHousehold(false);
     }
   }
 
   if (isLoading) {
     return (
       <main className="app-page profile-page">
-        <p>Loading profile…</p>
+        <div className="bubble bubble-one" />
+        <div className="bubble bubble-two" />
+        <div className="sparkle sparkle-one">✦</div>
+        <div className="sparkle sparkle-two">✦</div>
+
+        <section className="app-card profile-card">
+          <Navbar />
+          <p className="page-subtitle">Loading profile…</p>
+        </section>
       </main>
     );
   }
@@ -203,112 +211,23 @@ function ProfilePage() {
       <section className="app-card profile-card">
         <Navbar />
 
-        <section className="profile-hero">
-          <div className="profile-avatar">{getInitials(profile.name)}</div>
-
-          <div>
-            <p className="eyebrow">YOUR PROFILE</p>
-            <h1 className="profile-name">{profile.name}</h1>
-            <p className="page-subtitle">
-              {profile.household
-                ? `Member of ${profile.household.name}`
-                : 'Not currently in a household'}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className="secondary-button profile-edit-button"
-            onClick={startEditing}
-          >
-            Edit profile
-          </button>
-        </section>
+        <ProfileHeader profile={profile} onEdit={startEditing} />
 
         {error && <p className="form-error">{error}</p>}
 
         {isEditing && (
-          <section className="profile-section">
-            <p className="eyebrow">EDIT PROFILE</p>
-            <h2>Update account details</h2>
-
-            <form className="profile-info-card" onSubmit={handleSave}>
-              <label>
-                Name
-                <input
-                  name="name"
-                  type="text"
-                  value={form.name}
-                  onChange={handleFormChange}
-                  minLength="1"
-                  maxLength="100"
-                  required
-                />
-              </label>
-
-              <label>
-                Email
-                <input
-                  name="email"
-                  type="email"
-                  value={form.email}
-                  onChange={handleFormChange}
-                  required
-                />
-              </label>
-
-              <div className="form-actions">
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={cancelEditing}
-                  disabled={isSaving}
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="primary-button"
-                  disabled={isSaving}
-                >
-                  {isSaving ? 'Saving…' : 'Save changes'}
-                </button>
-              </div>
-            </form>
-          </section>
+          <ProfileEditForm
+            form={form}
+            saving={isSaving}
+            onChange={handleFormChange}
+            onCancel={cancelEditing}
+            onSubmit={handleSave}
+          />
         )}
 
         <div className="profile-layout">
           <div>
-            <section className="profile-section">
-              <p className="eyebrow">PROFILE INFORMATION</p>
-              <h2>Account details</h2>
-
-              <div className="profile-info-card">
-                <div className="info-row">
-                  <span>Email</span>
-                  <strong>{profile.email}</strong>
-                </div>
-
-                <div className="info-row">
-                  <span>Household member since</span>
-                  <strong>
-                    {formatMonthAndYear(profile.household?.joinedAt)}
-                  </strong>
-                </div>
-
-                <div className="info-row">
-                  <span>Chores completed</span>
-                  <strong>{profile.completedChoreCount}</strong>
-                </div>
-
-                <div className="info-row">
-                  <span>Household</span>
-                  <strong>{profile.household?.name ?? 'None'}</strong>
-                </div>
-              </div>
-            </section>
+            <AccountDetails profile={profile} />
 
             <section className="profile-section">
               <p className="eyebrow">SETTINGS</p>
@@ -323,6 +242,80 @@ function ProfilePage() {
                   Notification preferences <span>›</span>
                 </button>
 
+                {showNotificationPreferences && (
+                  <form
+                    className="notification-preferences-form"
+                    onSubmit={saveNotificationPreferences}
+                  >
+                    <h3>Notification preferences</h3>
+
+                    {notificationError && (
+                      <p className="form-error">{notificationError}</p>
+                    )}
+
+                    {!notificationPreferences ? (
+                      <p>Loading preferences…</p>
+                    ) : (
+                      <>
+                        <label className="notification-toggle">
+                          <input
+                            checked={notificationPreferences.assignmentEnabled}
+                            name="assignmentEnabled"
+                            onChange={handleNotificationPreferenceChange}
+                            type="checkbox"
+                          />
+                          Notify me about new chore assignments
+                        </label>
+
+                        <label className="notification-toggle">
+                          <input
+                            checked={notificationPreferences.dueSoonEnabled}
+                            name="dueSoonEnabled"
+                            onChange={handleNotificationPreferenceChange}
+                            type="checkbox"
+                          />
+                          Notify me when a chore is due soon
+                        </label>
+
+                        <label className="notification-minutes">
+                          Remind me this many minutes before a chore is due
+                          <input
+                            disabled={!notificationPreferences.dueSoonEnabled}
+                            max="10080"
+                            min="1"
+                            name="dueSoonMinutes"
+                            onChange={handleNotificationPreferenceChange}
+                            type="number"
+                            value={notificationPreferences.dueSoonMinutes}
+                          />
+                        </label>
+
+                        <div className="form-actions">
+                          <button
+                            className="secondary-button"
+                            disabled={notificationSaving}
+                            onClick={() =>
+                              setShowNotificationPreferences(false)
+                            }
+                            type="button"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            className="primary-button"
+                            disabled={notificationSaving}
+                            type="submit"
+                          >
+                            {notificationSaving
+                              ? 'Saving…'
+                              : 'Save preferences'}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </form>
+                )}
+
                 <button type="button" className="setting-row" disabled>
                   Change password <span>Coming soon</span>
                 </button>
@@ -335,82 +328,12 @@ function ProfilePage() {
                   <button
                     type="button"
                     className="setting-row leave-household-button"
-                    onClick={handleLeaveHousehold}
+                    onClick={openLeaveHouseholdDialog}
                   >
                     Leave household <span>›</span>
                   </button>
                 )}
               </div>
-
-              {showNotificationPreferences && (
-                <form
-                  className="notification-preferences-form"
-                  onSubmit={saveNotificationPreferences}
-                >
-                  <h3>Notification preferences</h3>
-
-                  {notificationError && (
-                    <p className="form-error">{notificationError}</p>
-                  )}
-
-                  {!notificationPreferences ? (
-                    <p>Loading preferences…</p>
-                  ) : (
-                    <>
-                      <label className="notification-toggle">
-                        <input
-                          checked={notificationPreferences.assignmentEnabled}
-                          name="assignmentEnabled"
-                          onChange={handleNotificationPreferenceChange}
-                          type="checkbox"
-                        />
-                        Notify me about new chore assignments
-                      </label>
-
-                      <label className="notification-toggle">
-                        <input
-                          checked={notificationPreferences.dueSoonEnabled}
-                          name="dueSoonEnabled"
-                          onChange={handleNotificationPreferenceChange}
-                          type="checkbox"
-                        />
-                        Notify me when a chore is due soon
-                      </label>
-
-                      <label className="notification-minutes">
-                        Remind me this many minutes before a chore is due
-                        <input
-                          disabled={!notificationPreferences.dueSoonEnabled}
-                          max="10080"
-                          min="1"
-                          name="dueSoonMinutes"
-                          onChange={handleNotificationPreferenceChange}
-                          type="number"
-                          value={notificationPreferences.dueSoonMinutes}
-                        />
-                      </label>
-
-                      <div className="form-actions">
-                        <button
-                          className="secondary-button"
-                          disabled={notificationSaving}
-                          onClick={() => setShowNotificationPreferences(false)}
-                          type="button"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          className="primary-button"
-                          disabled={notificationSaving}
-                          type="submit"
-                        >
-                          {notificationSaving ? 'Saving…' : 'Save preferences'}
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </form>
-              )}
             </section>
           </div>
 
@@ -428,6 +351,32 @@ function ProfilePage() {
           </aside>
         </div>
       </section>
+
+      {isLeaveDialogOpen && (
+        <ConfirmationDialog
+          title={
+            isLastHouseholdMember ? 'Delete household?' : 'Leave household?'
+          }
+          cancelLabel="Cancel"
+          confirmLabel={
+            isLastHouseholdMember ? 'Delete household' : 'Leave household'
+          }
+          pendingLabel="Leaving..."
+          pending={isLeavingHousehold}
+          destructive={isLastHouseholdMember}
+          onCancel={closeLeaveHouseholdDialog}
+          onConfirm={confirmLeaveHousehold}
+          error={
+            leaveHouseholdError && (
+              <p className="form-error">{leaveHouseholdError}</p>
+            )
+          }
+        >
+          {isLastHouseholdMember
+            ? `You are the only member of ${household?.name ?? 'this household'}. Leaving will permanently delete the household and its shared data. This cannot be undone.`
+            : `You will lose access to ${household?.name ?? 'this household'}, but the household will remain available to its other members.`}
+        </ConfirmationDialog>
+      )}
     </main>
   );
 }

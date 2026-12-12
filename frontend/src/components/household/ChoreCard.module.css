@@ -1,0 +1,84 @@
+.taskCard {
+  align-items: center;
+  border-radius: 13px;
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+}
+
+.taskCard h3,
+.taskCard p {
+  margin: 0;
+}
+
+.taskCard h3 {
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.taskCard p {
+  color: var(--muted-text);
+  font-size: 0.82rem;
+  margin-top: 3px;
+}
+
+.taskCardLink {
+  border-radius: 8px;
+  color: inherit;
+  display: block;
+  text-decoration: none;
+}
+
+.taskCardLink h3 {
+  transition: color 150ms ease;
+}
+
+.taskCardLink h3::after {
+  color: var(--green);
+  content: ' →';
+  font-size: 0.85rem;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.taskCardLink:hover h3,
+.taskCardLink:focus-visible h3 {
+  color: var(--green);
+}
+
+.taskCardLink:hover h3::after,
+.taskCardLink:focus-visible h3::after {
+  opacity: 1;
+}
+
+.taskCardLink:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+
+.taskCardAction {
+  background: transparent;
+  border: 0;
+  color: var(--green);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-top: 10px;
+  padding: 0;
+}
+
+.taskCard .taskCardPending {
+  color: var(--muted-text);
+  font-size: 0.75rem;
+  margin-top: 10px;
+}
+
+.todoTask {
+  background: #e8f3fc;
+}
+.dueTask {
+  background: #fff2d6;
+}
+.completeTask {
+  background: var(--mint);
+}

@@ -1,0 +1,90 @@
+.day {
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 125px;
+  padding: 10px;
+}
+
+.day:nth-child(-n + 14) {
+  border-top: 1px solid var(--border);
+}
+
+.day:nth-child(7n) {
+  border-right: 0;
+}
+
+.day strong {
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.empty {
+  background: #fafbf9;
+}
+
+.choreList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chore {
+  background: #e4f1e8;
+  border-radius: 7px;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+  padding: 6px 7px;
+}
+
+.chore {
+  cursor: pointer;
+  display: block;
+  text-decoration: none;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.chore:hover {
+  background: #dceee2;
+  transform: translateY(-1px);
+}
+
+.chore:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .day {
+    min-height: 90px;
+    padding: 7px;
+  }
+
+  .chore {
+    font-size: 0.68rem;
+    padding: 4px;
+  }
+}
+
+.today {
+  background: #eef8f0;
+  box-shadow: inset 0 0 0 2px #5c9475;
+}
+
+.today strong {
+  align-items: center;
+  background: #5c9475;
+  border-radius: 50%;
+  color: #ffffff;
+  display: inline-flex;
+  height: 28px;
+  justify-content: center;
+  width: 28px;
+}

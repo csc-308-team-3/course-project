@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import CalendarGrid from '../components/calendar/CalendarGrid';
+import CalendarToolbar from '../components/calendar/CalendarToolbar';
+import HouseholdHeading from '../components/HouseholdHeading';
 import Navbar from '../components/Navbar';
 import { useHousehold } from '../context/HouseholdContext';
-import { Link } from 'react-router-dom';
-import '../styles/chore-history.css';
+import { getLeaderboard } from '../services/leaderboard';
 
 const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
@@ -48,10 +50,12 @@ function getCalendarDays(month) {
 
 function CalendarPage() {
   const { household } = useHousehold();
+  const householdId = household.id;
   const [selectedMonth, setSelectedMonth] = useState(
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1),
   );
   const [selectedRoommate, setSelectedRoommate] = useState('');
+  const [roster, setRoster] = useState(null);
   const [chores, setChores] = useState([]);
   const [calendarError, setCalendarError] = useState('');
   const [calendarLoading, setCalendarLoading] = useState(true);
@@ -64,17 +68,7 @@ function CalendarPage() {
     year: 'numeric',
   });
 
-  const roommateOptions = useMemo(() => {
-    const roommates = new Map();
-
-    chores.forEach((chore) => {
-      roommates.set(chore.assigneeId, chore.assigneeName);
-    });
-
-    return [...roommates.entries()]
-      .map(([id, name]) => ({ id, name }))
-      .sort((first, second) => first.name.localeCompare(second.name));
-  }, [chores]);
+  const currentRoster = roster?.householdId === householdId ? roster : null;
 
   const choresByDate = useMemo(() => {
     return chores.reduce((groupedChores, chore) => {
@@ -88,6 +82,31 @@ function CalendarPage() {
   }, [chores]);
 
   useEffect(() => {
+    let active = true;
+
+    getLeaderboard(householdId)
+      .then(({ members }) => {
+        if (active) {
+          const options = [...members].sort((first, second) =>
+            first.name.localeCompare(second.name),
+          );
+          setRoster({ householdId, options });
+        }
+      })
+      .catch(() => {
+        if (active)
+          setRoster({ householdId, error: 'Unable to load roommates.' });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [householdId]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
     async function loadCalendar() {
       setCalendarLoading(true);
       setCalendarError('');
@@ -103,8 +122,8 @@ function CalendarPage() {
         }
 
         const response = await fetch(
-          `${apiBaseUrl}/api/households/${household.id}/calendar?${searchParams}`,
-          { credentials: 'include' },
+          `${apiBaseUrl}/api/households/${householdId}/calendar?${searchParams}`,
+          { credentials: 'include', signal },
         );
         const data = await response.json();
 
@@ -112,17 +131,19 @@ function CalendarPage() {
           throw new Error(data.error || 'Unable to load the calendar.');
         }
 
-        setChores(data.chores);
+        if (!signal.aborted) setChores(data.chores);
       } catch (error) {
+        if (signal.aborted) return;
         setChores([]);
         setCalendarError(error.message);
       } finally {
-        setCalendarLoading(false);
+        if (!signal.aborted) setCalendarLoading(false);
       }
     }
 
     loadCalendar();
-  }, [endDate, household.id, selectedRoommate, startDate]);
+    return () => controller.abort();
+  }, [endDate, householdId, selectedRoommate, startDate]);
 
   function changeMonth(monthOffset) {
     setSelectedMonth(
@@ -145,99 +166,33 @@ function CalendarPage() {
       <section className="app-card household-card calendar-card">
         <Navbar />
 
-        <section className="board-intro calendar-intro">
-          <p className="eyebrow">HOUSEHOLD CHORE CALENDAR</p>
-          <h1 className="board-title">{household.name}</h1>
+        <HouseholdHeading
+          name={household.name}
+          eyebrow="HOUSEHOLD CHORE CALENDAR"
+          className="calendar-intro"
+        >
           <p className="page-subtitle">
             See what is coming up and keep everyone on the same page.
           </p>
-          <p>Choose a chore to view its completion history.</p>
-        </section>
+        </HouseholdHeading>
 
         <section className="calendar-section">
-          <div className="calendar-toolbar">
-            <div className="calendar-month-controls">
-              <button
-                type="button"
-                className="calendar-arrow-button"
-                onClick={() => changeMonth(-1)}
-                aria-label="Show previous month"
-              >
-                ←
-              </button>
+          <CalendarToolbar
+            monthTitle={monthTitle}
+            roommateOptions={currentRoster?.options ?? []}
+            selectedRoommate={selectedRoommate}
+            onChangeMonth={changeMonth}
+            onChangeRoommate={setSelectedRoommate}
+          />
 
-              <h2>{monthTitle}</h2>
-
-              <button
-                type="button"
-                className="calendar-arrow-button"
-                onClick={() => changeMonth(1)}
-                aria-label="Show next month"
-              >
-                →
-              </button>
-            </div>
-
-            <label className="calendar-filter">
-              <span>Show</span>
-              <select
-                value={selectedRoommate}
-                onChange={(event) => setSelectedRoommate(event.target.value)}
-              >
-                <option value="">Everyone</option>
-                {roommateOptions.map((roommate) => (
-                  <option key={roommate.id} value={roommate.id}>
-                    {roommate.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          {currentRoster?.error && <p role="status">{currentRoster.error}</p>}
 
           {calendarLoading && <p>Loading calendar...</p>}
 
           {calendarError && <p>{calendarError}</p>}
 
           {!calendarLoading && !calendarError && (
-            <div className="calendar-grid">
-              {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(
-                (dayName) => (
-                  <p className="calendar-day-name" key={dayName}>
-                    {dayName}
-                  </p>
-                ),
-              )}
-
-              {calendarDays.map((day, index) =>
-                day ? (
-                  <article
-                    className={`calendar-day${day.isToday ? ' calendar-day-today' : ''}`}
-                    key={day.date}
-                  >
-                    <strong>{day.dayNumber}</strong>
-
-                    <div className="calendar-chore-list">
-                      {(choresByDate[day.date] ?? []).map((chore) => (
-                        <p className="calendar-chore" key={chore.id}>
-                          <Link
-                            className="calendar-history-link"
-                            to={`/household/chores/${chore.choreId}/history`}
-                            aria-label={`View completion history for ${chore.title}`}
-                          >
-                            {chore.title}
-                          </Link>
-                        </p>
-                      ))}
-                    </div>
-                  </article>
-                ) : (
-                  <div
-                    className="calendar-day calendar-day-empty"
-                    key={`empty-${index}`}
-                  />
-                ),
-              )}
-            </div>
+            <CalendarGrid days={calendarDays} choresByDate={choresByDate} />
           )}
         </section>
       </section>

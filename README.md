@@ -78,28 +78,77 @@ The backend provides these session-based endpoints:
 
 Passwords are stored only as bcrypt hashes. The browser receives an HTTP-only session cookie after a successful registration or login.
 
+### Create chore API
+
+`POST /api/households/:householdId/chores`
+
+Requires an authenticated household member. The assignee must belong
+to the same household.
+
+Example request:
+
+```json
+{
+  "title": "Wash dishes",
+  "category": "Kitchen",
+  "instructions": "Wash and put away the dishes.",
+  "estimatedDuration": 15,
+  "completionPoints": 10,
+  "assigneeId": "33333333-3333-3333-3333-333333333333",
+  "dueDate": "2026-10-30",
+  "dueTime": "18:30",
+  "recurrenceFrequency": "one-time",
+  "recurrenceStartDate": null
+}
+```
+
+`estimatedDuration` is a positive integer measured in minutes.
+`dueTime` uses 24-hour HH:mm format and is stored as a time without
+a timezone.
+
+Recurring chores use daily, weekly, or monthly frequency.
+Their first due date must equal recurrenceStartDate.
+The selected assignee receives rotation position 1.
+
+A successful request returns HTTP 201 with `chore` and `instance`.
+
+The database requires the base schema and the chore-recurrence
+migration, which adds category and recurrence_start_date.
+
+### Chore completion
+
+Apply `server/migrations/chore-completion-points.sql` and
+`server/migrations/chore-configurable-points.sql` to existing databases before
+deploying the completion endpoint.
+
+`PATCH /api/households/:householdId/chore-instances/:instanceId/completion`
+accepts `{ "completed": true }` to complete a chore or
+`{ "completed": false }` to undo completion. Only the assigned roommate can
+make the change. A successful response returns the chore's current `status`.
+
+Choose the award in Add Chore, or send `completionPoints` when creating a chore
+through the API. The value defaults to 10 and accepts whole numbers from 10 through 100.
+Completing an assignment earns the configured award. Undo reverses the amount
+recorded for that assignment. The migrations preserve existing scores and
+previously completed chores.
+
 ### Chore history and statistics API
 
-All endpoints require an authenticated household member.
+Both endpoints require an authenticated household member.
 
-- POST /api/households/:householdId/chore-instances/:instanceId/complete
-  - No request body is required.
-  - Only the assigned member can complete the instance.
-  - Repeated requests preserve the original completion timestamp.
-  - Returns HTTP 200 with an instance.
-- GET /api/households/:householdId/chores/:choreId/history
+- `GET /api/households/:householdId/chores/:choreId/history`
   - Returns completed instances, newest first.
-  - Supports limit (1–100, default 50) and offset (default 0).
-  - History includes memberId, memberName, and completedAt.
-- GET /api/households/:householdId/chore-statistics?month=YYYY-MM
+  - Supports `limit` (1–100, default 50) and `offset` (default 0).
+  - Each entry includes `memberId`, `memberName`, and `completedAt`.
+- `GET /api/households/:householdId/chore-statistics?month=YYYY-MM`
   - Counts completions using UTC calendar-month boundaries.
   - Includes current household members with zero completions.
   - Excludes departed members from monthly member statistics.
 
-History uses chore_instances.completed_at as its source of truth.
-Legacy completed records without timestamps are excluded.
-This is not an immutable audit log: deleting a chore can delete its history.
-Reopening chores, scoring, and frontend integration are outside this change.
+Chores are completed through the chore completion endpoint above, which also
+awards points. History reads `chore_instances.completed_at`, so undoing a
+completion removes it from history. Legacy completed records without
+timestamps are excluded, and deleting a chore deletes its history.
 
 ## Figma Storyboard Link
 
