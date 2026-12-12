@@ -6,10 +6,14 @@
   "jest": {
     "testMatch": [
       "<rootDir>/test/**/*.test.js"
+    ],
+    "collectCoverageFrom": [
+      "server/**/*.js"
     ]
   },
   "scripts": {
     "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage",
     "start": "node server/server.js",
     "dev": "node --watch server/server.js",
     "db:check": "node server/checkDatabase.js",
