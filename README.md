@@ -32,6 +32,20 @@ Format all files with Prettier:
 npm run format
 ```
 
+## Frontend test coverage
+
+From the repository root, install the frontend dependencies and run coverage:
+
+```bash
+npm --prefix frontend ci
+npm --prefix frontend run test:coverage
+```
+
+Coverage includes application JavaScript and JSX under `frontend/src`,
+including files that no test imports. The command requires at least 80%
+coverage for statements, branches, functions, and lines. CI runs the same
+command. Open `frontend/coverage/index.html` for the per-file report.
+
 ## Backend database setup
 
 ChoreMate's development PostgreSQL provider is **Supabase**. The Express backend uses the `pg` client and obtains its connection settings only from environment variables.
