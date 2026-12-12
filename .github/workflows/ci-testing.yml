@@ -37,3 +37,43 @@ jobs:
         run: npm --prefix frontend ci
       - name: Test project
         run: npm test
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: acceptance
+          POSTGRES_DB: choremate_acceptance
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d choremate_acceptance"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:acceptance@localhost:5432/choremate_acceptance
+      DATABASE_SSL: 'false'
+      SESSION_SECRET: cypress-acceptance-session
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm --prefix frontend ci
+      - run: npm --prefix acceptance run db:setup
+      - uses: cypress-io/github-action@v7
+        with:
+          working-directory: acceptance
+          browser: chrome
+          start: npm --prefix .. run dev:all
+          wait-on: 'http://localhost:3000/health, http://localhost:5173'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: acceptance-failure-screenshots
+          path: acceptance/cypress/screenshots
+          if-no-files-found: ignore

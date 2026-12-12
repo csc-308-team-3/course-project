@@ -169,6 +169,8 @@ history pagination, household changes, and obsolete request handling.
 These tests use pg-mem and simulated HTTP responses. They do not
 replace live PostgreSQL or real session-cookie integration testing.
 
+See [automated acceptance tests](docs/automated-acceptance-test-plan.md#run-locally) for the Cypress suite and local PostgreSQL setup.
+
 ## Figma Storyboard Link
 
 https://www.figma.com/proto/U7m0HnNWwKcZakiTlvs2xr/Wireframe-Example?node-id=0-1&t=qmyFBSCaSR7sL4gN-1
