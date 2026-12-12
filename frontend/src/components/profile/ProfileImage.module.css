@@ -1,0 +1,28 @@
+.container {
+  display: grid;
+  gap: 8px;
+  max-width: 240px;
+  overflow-wrap: anywhere;
+}
+
+.image {
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  height: 96px;
+  object-fit: cover;
+  width: 96px;
+}
+
+.container input {
+  max-width: 100%;
+}
+
+.container p {
+  color: var(--muted-text);
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.container [role='alert'] {
+  color: var(--danger, #a33d3d);
+}

@@ -6,6 +6,8 @@ const {
 
 const router = express.Router();
 
+router.use('/me/image', require('./profileImageRoutes'));
+
 router.get('/me', getProfile);
 router.patch('/me', updateProfile);
 

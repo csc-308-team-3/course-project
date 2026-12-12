@@ -1,10 +1,10 @@
-import InitialsAvatar from '../InitialsAvatar';
+import ProfileImage from './ProfileImage';
 import styles from './ProfileHeader.module.css';
 
 export default function ProfileHeader({ profile, onEdit }) {
   return (
     <section className={styles.profileHero}>
-      <InitialsAvatar name={profile.name} size="large" />
+      <ProfileImage name={profile.name} />
 
       <div>
         <p className="eyebrow">YOUR PROFILE</p>
