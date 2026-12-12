@@ -331,23 +331,31 @@ test.each([
   },
 );
 
-test('repeating completion counts the instance only once', async () => {
+test('undoing a completion removes it from statistics and history', async () => {
   const id = await addInstance({
+    status: 'complete',
     completedAt: '2026-10-15T12:00:00.000Z',
   });
 
-  await service.completeChoreInstance(ALEX, HOUSE, id);
-  await service.completeChoreInstance(ALEX, HOUSE, id);
+  // matches what PATCH .../completion with { completed: false } stores
+  await pool.query(
+    `UPDATE chore_instances
+     SET status = 'assigned', completed_at = NULL
+     WHERE id = $1`,
+    [id],
+  );
 
-  const result = await service.getMonthlyStatistics(
+  const statistics = await service.getMonthlyStatistics(
     ALEX,
     HOUSE,
     getMonthRange('2026-10'),
   );
+  const history = await service.getChoreHistory(ALEX, HOUSE, CHORE, PAGE);
 
   expect(
-    result.members.find((member) => member.memberId === ALEX),
-  ).toMatchObject({ completedCount: 1 });
+    statistics.members.find((member) => member.memberId === ALEX),
+  ).toMatchObject({ completedCount: 0 });
+  expect(history.history).toEqual([]);
 });
 
 test('history pages do not repeat entries with identical timestamps', async () => {
