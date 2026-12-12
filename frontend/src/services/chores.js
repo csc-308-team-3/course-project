@@ -1,3 +1,5 @@
+import { request } from './api';
+
 const apiBaseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
 export function getWeekStart(dateString) {
@@ -68,22 +70,12 @@ export async function getChoreInstanceDetails(householdId, instanceId) {
   return data.chore;
 }
 
-export async function generateChoreRotations(householdId, startDate, endDate) {
-  const response = await fetch(
-    `${apiBaseUrl}/api/households/${householdId}/chore-rotations/generate`,
+export function setChoreInstanceCompletion(householdId, instanceId, completed) {
+  return request(
+    `/api/households/${householdId}/chore-instances/${instanceId}/completion`,
     {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ startDate, endDate }),
+      method: 'PATCH',
+      body: JSON.stringify({ completed }),
     },
   );
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.error || 'Unable to generate chore rotations.');
-  }
-
-  return data;
 }

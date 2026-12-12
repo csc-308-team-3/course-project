@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ProfileHeader from '../components/profile/ProfileHeader';
+import AccountDetails from '../components/profile/AccountDetails';
+import ProfileEditForm from '../components/profile/ProfileEditForm';
+import ConfirmationDialog from '../components/ConfirmationDialog';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
@@ -8,27 +12,6 @@ import {
   updateNotificationPreferences,
 } from '../services/notifications';
 import { getProfile, updateProfile } from '../services/profile';
-
-function getInitials(name = '') {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .map((word) => word[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-}
-
-function formatMonthAndYear(dateValue) {
-  if (!dateValue) {
-    return 'Not in a household yet';
-  }
-
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(dateValue));
-}
 
 function ProfilePage() {
   const navigate = useNavigate();
@@ -228,112 +211,23 @@ function ProfilePage() {
       <section className="app-card profile-card">
         <Navbar />
 
-        <section className="profile-hero">
-          <div className="profile-avatar">{getInitials(profile.name)}</div>
-
-          <div>
-            <p className="eyebrow">YOUR PROFILE</p>
-            <h1 className="profile-name">{profile.name}</h1>
-            <p className="page-subtitle">
-              {profile.household
-                ? `Member of ${profile.household.name}`
-                : 'Not currently in a household'}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className="secondary-button profile-edit-button"
-            onClick={startEditing}
-          >
-            Edit profile
-          </button>
-        </section>
+        <ProfileHeader profile={profile} onEdit={startEditing} />
 
         {error && <p className="form-error">{error}</p>}
 
         {isEditing && (
-          <section className="profile-section">
-            <p className="eyebrow">EDIT PROFILE</p>
-            <h2>Update account details</h2>
-
-            <form className="profile-info-card" onSubmit={handleSave}>
-              <label>
-                Name
-                <input
-                  name="name"
-                  type="text"
-                  value={form.name}
-                  onChange={handleFormChange}
-                  minLength="1"
-                  maxLength="100"
-                  required
-                />
-              </label>
-
-              <label>
-                Email
-                <input
-                  name="email"
-                  type="email"
-                  value={form.email}
-                  onChange={handleFormChange}
-                  required
-                />
-              </label>
-
-              <div className="form-actions">
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={cancelEditing}
-                  disabled={isSaving}
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="primary-button"
-                  disabled={isSaving}
-                >
-                  {isSaving ? 'Saving…' : 'Save changes'}
-                </button>
-              </div>
-            </form>
-          </section>
+          <ProfileEditForm
+            form={form}
+            saving={isSaving}
+            onChange={handleFormChange}
+            onCancel={cancelEditing}
+            onSubmit={handleSave}
+          />
         )}
 
         <div className="profile-layout">
           <div>
-            <section className="profile-section">
-              <p className="eyebrow">PROFILE INFORMATION</p>
-              <h2>Account details</h2>
-
-              <div className="profile-info-card">
-                <div className="info-row">
-                  <span>Email</span>
-                  <strong>{profile.email}</strong>
-                </div>
-
-                <div className="info-row">
-                  <span>Household member since</span>
-                  <strong>
-                    {formatMonthAndYear(profile.household?.joinedAt)}
-                  </strong>
-                </div>
-
-                <div className="info-row">
-                  <span>Chores completed</span>
-                  <strong>{profile.completedChoreCount}</strong>
-                </div>
-
-                <div className="info-row">
-                  <span>Household</span>
-                  <strong>{profile.household?.name ?? 'None'}</strong>
-                </div>
-              </div>
-            </section>
+            <AccountDetails profile={profile} />
 
             <section className="profile-section">
               <p className="eyebrow">SETTINGS</p>
@@ -459,56 +353,29 @@ function ProfilePage() {
       </section>
 
       {isLeaveDialogOpen && (
-        <div className="leave-household-dialog-backdrop">
-          <section
-            className="leave-household-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="leave-household-dialog-title"
-          >
-            <h2 id="leave-household-dialog-title">
-              {isLastHouseholdMember ? 'Delete household?' : 'Leave household?'}
-            </h2>
-
-            <p>
-              {isLastHouseholdMember
-                ? `You are the only member of ${household?.name ?? 'this household'}. Leaving will permanently delete the household and its shared data. This cannot be undone.`
-                : `You will lose access to ${household?.name ?? 'this household'}, but the household will remain available to its other members.`}
-            </p>
-
-            {leaveHouseholdError && (
+        <ConfirmationDialog
+          title={
+            isLastHouseholdMember ? 'Delete household?' : 'Leave household?'
+          }
+          cancelLabel="Cancel"
+          confirmLabel={
+            isLastHouseholdMember ? 'Delete household' : 'Leave household'
+          }
+          pendingLabel="Leaving..."
+          pending={isLeavingHousehold}
+          destructive={isLastHouseholdMember}
+          onCancel={closeLeaveHouseholdDialog}
+          onConfirm={confirmLeaveHousehold}
+          error={
+            leaveHouseholdError && (
               <p className="form-error">{leaveHouseholdError}</p>
-            )}
-
-            <div className="leave-household-dialog-actions">
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={closeLeaveHouseholdDialog}
-                disabled={isLeavingHousehold}
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                className={
-                  isLastHouseholdMember
-                    ? 'small-primary-button leave-household-confirm-delete-button'
-                    : 'small-primary-button'
-                }
-                onClick={confirmLeaveHousehold}
-                disabled={isLeavingHousehold}
-              >
-                {isLeavingHousehold
-                  ? 'Leaving...'
-                  : isLastHouseholdMember
-                    ? 'Delete household'
-                    : 'Leave household'}
-              </button>
-            </div>
-          </section>
-        </div>
+            )
+          }
+        >
+          {isLastHouseholdMember
+            ? `You are the only member of ${household?.name ?? 'this household'}. Leaving will permanently delete the household and its shared data. This cannot be undone.`
+            : `You will lose access to ${household?.name ?? 'this household'}, but the household will remain available to its other members.`}
+        </ConfirmationDialog>
       )}
     </main>
   );

@@ -1,0 +1,39 @@
+.bubble,
+.sparkle {
+  pointer-events: none;
+  position: absolute;
+}
+
+.bubble {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+}
+
+.bubbleOne {
+  height: 310px;
+  left: -140px;
+  top: 46%;
+  width: 310px;
+}
+
+.bubbleTwo {
+  height: 190px;
+  right: 6%;
+  top: 8%;
+  width: 190px;
+}
+
+.sparkle {
+  color: #ffe0a7;
+  font-size: 34px;
+}
+
+.sparkleOne {
+  left: 16%;
+  top: 18%;
+}
+
+.sparkleTwo {
+  bottom: 16%;
+  right: 18%;
+}

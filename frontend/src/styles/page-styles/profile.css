@@ -14,45 +14,6 @@
   padding: 30px 38px 42px;
 }
 
-.profile-hero {
-  align-items: center;
-  display: grid;
-  gap: 20px;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  margin: 48px 0 36px;
-}
-
-.profile-avatar {
-  align-items: center;
-  background: var(--mint);
-  border-radius: 50%;
-  color: var(--green);
-  display: flex;
-  flex: 0 0 auto;
-  font-size: 1.35rem;
-  font-weight: 800;
-  height: 76px;
-  justify-content: center;
-  width: 76px;
-}
-
-.profile-name {
-  color: var(--text);
-  font-family: Georgia, serif;
-  font-size: clamp(2.5rem, 6vw, 4rem);
-  line-height: 1;
-  margin: 0 0 8px;
-}
-
-.profile-hero .page-subtitle {
-  margin: 0;
-}
-
-.profile-edit-button {
-  padding: 11px 15px;
-  width: auto;
-}
-
 .profile-layout {
   display: grid;
   gap: 24px;
@@ -77,33 +38,6 @@
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 22px;
-}
-
-.info-row {
-  align-items: baseline;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  justify-content: space-between;
-  padding: 13px 0;
-}
-
-.info-row:first-child {
-  padding-top: 0;
-}
-
-.info-row:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.info-row span {
-  color: var(--muted-text);
-  font-size: 0.9rem;
-}
-
-.info-row strong {
-  color: var(--text);
-  text-align: right;
 }
 
 .settings-list {
@@ -236,95 +170,7 @@
     padding: 24px 18px;
   }
 
-  .profile-hero {
-    align-items: flex-start;
-    grid-template-columns: auto 1fr;
-  }
-
-  .profile-edit-button {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-
   .profile-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 600px) {
-  .profile-hero {
-    grid-template-columns: 1fr;
-  }
-
-  .info-row {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .info-row strong {
-    text-align: left;
-  }
-}
-
-.leave-household-dialog-backdrop {
-  align-items: center;
-  background: rgba(29, 55, 52, 0.58);
-  display: flex;
-  inset: 0;
-  justify-content: center;
-  padding: 20px;
-  position: fixed;
-  z-index: 10;
-}
-
-.leave-household-dialog {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  box-shadow: 0 20px 45px rgba(8, 30, 26, 0.3);
-  max-width: 460px;
-  padding: 26px;
-  width: 100%;
-}
-
-.leave-household-dialog h2 {
-  color: var(--text);
-  font-family: Georgia, serif;
-  font-size: 1.5rem;
-  margin: 0 0 10px;
-}
-
-.leave-household-dialog p {
-  color: var(--muted-text);
-  line-height: 1.5;
-  margin: 0;
-}
-
-.leave-household-dialog-actions {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 24px;
-}
-
-.leave-household-dialog-actions .secondary-button,
-.leave-household-dialog-actions .small-primary-button {
-  font-size: 0.9rem;
-  padding: 11px 10px;
-  width: 100%;
-}
-
-.leave-household-confirm-delete-button {
-  background: #a33d3d;
-}
-
-.leave-household-confirm-delete-button:hover {
-  background: #862f2f;
-}
-
-@media (max-width: 500px) {
-  .leave-household-dialog-actions {
     grid-template-columns: 1fr;
   }
 }

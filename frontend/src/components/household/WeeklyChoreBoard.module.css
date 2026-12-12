@@ -1,0 +1,77 @@
+.choreBoard {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  margin-top: 22px;
+  overflow: hidden;
+}
+
+.boardRow {
+  display: grid;
+  grid-template-columns: 1.05fr repeat(3, 1fr);
+}
+
+.boardRow > div,
+.boardRow > p {
+  border-right: 1px solid var(--border);
+  margin: 0;
+  padding: 18px;
+}
+
+.boardRow > :last-child {
+  border-right: 0;
+}
+
+.boardRow:not(:last-child) {
+  border-bottom: 1px solid var(--border);
+}
+
+.boardLabels {
+  background: #f5f7f4;
+}
+
+.boardLabels p {
+  color: var(--text);
+  font-family: Georgia, serif;
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.boardLabels .todoLabel {
+  color: #4b91c9;
+}
+.boardLabels .dueLabel {
+  color: #bd8a1c;
+}
+.boardLabels .completeLabel {
+  color: #58963d;
+}
+
+.roommateName {
+  align-items: center;
+  color: var(--text);
+  display: flex;
+  font-family: Georgia, serif;
+  font-size: 1.25rem;
+  min-height: 116px;
+}
+
+@media (max-width: 760px) {
+  .boardRow {
+    grid-template-columns: 1fr;
+  }
+  .boardLabels {
+    display: none;
+  }
+
+  .boardRow > div {
+    border-bottom: 1px solid var(--border);
+    border-right: 0;
+  }
+
+  .boardRow > :last-child {
+    border-bottom: 0;
+  }
+  .roommateName {
+    min-height: auto;
+  }
+}

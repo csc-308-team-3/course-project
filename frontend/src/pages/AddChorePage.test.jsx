@@ -130,7 +130,35 @@ test('submits a one-time chore and navigates to its week', async () => {
     recurrenceFrequency: 'one-time',
     recurrenceStartDate: null,
     estimatedDuration: 15,
+    completionPoints: 10,
     dueTime: '18:30',
+  });
+});
+
+test('limits completion points to digits and accepts the maximum award', async () => {
+  fetchMock.mockResolvedValue(
+    jsonResponse({ chore: { id: 'new-chore' } }, 201),
+  );
+  const user = userEvent.setup();
+  renderPage();
+  await fillOneTimeChore(user);
+
+  const points = screen.getByLabelText(/Completion points/);
+  expect(points).toHaveValue('10');
+  await user.type(points, 'x5');
+  expect(points).toHaveValue('10');
+  await user.clear(points);
+  await user.type(points, '9');
+  await user.click(screen.getByRole('button', { name: 'Save chore' }));
+  expect(screen.getByRole('alert')).toHaveTextContent('10 to 100');
+  expect(fetchMock).not.toHaveBeenCalled();
+
+  await user.clear(points);
+  await user.type(points, '100');
+  await user.click(screen.getByRole('button', { name: 'Save chore' }));
+  await screen.findByRole('heading', { name: 'Household destination' });
+  expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+    completionPoints: 100,
   });
 });
 
@@ -203,9 +231,27 @@ test('shows missing-field errors without sending a request', async () => {
   expect(alert).toHaveTextContent('Enter instructions.');
   expect(alert).toHaveTextContent('Choose a roommate');
   expect(alert).toHaveTextContent('Enter a valid due date.');
+  expect(screen.getByLabelText('Due date')).toHaveAccessibleDescription(
+    /Enter a valid due date/,
+  );
+  expect(screen.getByLabelText('Due time')).toHaveAttribute(
+    'aria-invalid',
+    'true',
+  );
   expect(fetchMock).not.toHaveBeenCalled();
   expect(alert).toHaveTextContent('Enter a positive whole number of minutes.');
   expect(alert).toHaveTextContent('Enter a valid due time.');
+});
+
+test('opens the native picker from a field click and accepts keyboard entry', async () => {
+  const user = userEvent.setup();
+  renderPage();
+  const date = screen.getByLabelText('Due date');
+  date.showPicker = vi.fn();
+  await user.click(date);
+  expect(date.showPicker).toHaveBeenCalledTimes(1);
+  await user.keyboard('2026-12-15');
+  expect(date).toHaveValue('2026-12-15');
 });
 
 test('requires a start date for recurring chores', async () => {

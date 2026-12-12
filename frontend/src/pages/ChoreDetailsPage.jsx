@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import ChoreDetailsSwapAction from '../components/chores/ChoreDetailsSwapAction';
 import Navbar from '../components/Navbar';
+import PageDecorations from '../components/PageDecorations';
+import { useAuth } from '../context/AuthContext';
 import { useHousehold } from '../context/HouseholdContext';
-import { getChoreInstanceDetails } from '../services/chores';
+import {
+  getChoreInstanceDetails,
+  setChoreInstanceCompletion,
+} from '../services/chores';
 
 function formatDate(dateValue) {
   if (!dateValue) {
@@ -46,10 +52,13 @@ function formatRecurrence(frequency) {
 
 function ChoreDetailsPage() {
   const { instanceId } = useParams();
+  const { user } = useAuth();
   const { household } = useHousehold();
   const [chore, setChore] = useState(null);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [completionError, setCompletionError] = useState('');
 
   const householdId = household?.id;
 
@@ -61,6 +70,7 @@ function ChoreDetailsPage() {
     async function loadChoreDetails() {
       setIsLoading(true);
       setError('');
+      setCompletionError('');
 
       try {
         const data = await getChoreInstanceDetails(householdId, instanceId);
@@ -76,13 +86,30 @@ function ChoreDetailsPage() {
     loadChoreDetails();
   }, [householdId, instanceId]);
 
+  async function toggleCompletion() {
+    setCompletionError('');
+    setIsUpdating(true);
+
+    try {
+      const { status } = await setChoreInstanceCompletion(
+        householdId,
+        instanceId,
+        chore.status !== 'complete',
+      );
+      setChore((current) =>
+        current?.instanceId === instanceId ? { ...current, status } : current,
+      );
+    } catch (updateError) {
+      setCompletionError(updateError.message);
+    } finally {
+      setIsUpdating(false);
+    }
+  }
+
   if (!householdId || isLoading) {
     return (
       <main className="app-page household-page">
-        <div className="bubble bubble-one" />
-        <div className="bubble bubble-two" />
-        <div className="sparkle sparkle-one">✦</div>
-        <div className="sparkle sparkle-two">✦</div>
+        <PageDecorations />
 
         <section className="app-card chore-details-card">
           <Navbar />
@@ -95,10 +122,7 @@ function ChoreDetailsPage() {
   if (!chore) {
     return (
       <main className="app-page household-page">
-        <div className="bubble bubble-one" />
-        <div className="bubble bubble-two" />
-        <div className="sparkle sparkle-one">✦</div>
-        <div className="sparkle sparkle-two">✦</div>
+        <PageDecorations />
 
         <section className="app-card chore-details-card not-found-card">
           <Navbar />
@@ -125,10 +149,7 @@ function ChoreDetailsPage() {
 
   return (
     <main className="app-page household-page">
-      <div className="bubble bubble-one" />
-      <div className="bubble bubble-two" />
-      <div className="sparkle sparkle-one">✦</div>
-      <div className="sparkle sparkle-two">✦</div>
+      <PageDecorations />
 
       <section className="app-card chore-details-card">
         <Navbar />
@@ -185,6 +206,34 @@ function ChoreDetailsPage() {
             <p className="eyebrow">INSTRUCTIONS</p>
             <p>{chore.instructions}</p>
           </section>
+
+          {chore.instanceId === instanceId && user?.id === chore.assigneeId && (
+            <div className="chore-details-actions">
+              <button
+                type="button"
+                className="primary-button chore-completion-button"
+                disabled={isUpdating}
+                onClick={toggleCompletion}
+              >
+                {chore.status === 'complete'
+                  ? 'Undo completion'
+                  : 'Mark complete'}
+              </button>
+              {chore.status !== 'complete' && !isUpdating && (
+                <ChoreDetailsSwapAction
+                  key={`${householdId}:${instanceId}:${user.id}`}
+                  householdId={householdId}
+                  chore={chore}
+                />
+              )}
+            </div>
+          )}
+
+          {completionError && (
+            <p className="form-error" role="alert">
+              {completionError}
+            </p>
+          )}
         </div>
       </section>
     </main>

@@ -1,0 +1,52 @@
+.pointsSummary {
+  align-items: center;
+  background: var(--mint);
+  border: 1px solid #cce7da;
+  border-radius: 16px;
+  display: flex;
+  gap: 14px;
+  margin-bottom: 24px;
+  padding: 16px 18px;
+}
+
+.pointsIcon {
+  align-items: center;
+  background: white;
+  border-radius: 12px;
+  display: flex;
+  font-size: 1.35rem;
+  height: 48px;
+  justify-content: center;
+  width: 48px;
+}
+
+.pointsSummary p {
+  color: var(--muted-text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 0 0 3px;
+}
+
+.pointsSummary strong {
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
+.pointsMessage {
+  color: var(--green);
+  font-size: 0.9rem;
+  font-weight: 800;
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .pointsSummary {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .pointsMessage {
+    margin-left: 0;
+    width: 100%;
+  }
+}
