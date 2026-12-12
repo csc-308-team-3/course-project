@@ -219,3 +219,76 @@ test('the requester can cancel without reassigning the chore', async () => {
   await expectRequestStatus(id, 'cancelled');
   expect(await createPendingRequest()).not.toBe(id);
 });
+
+test('keeps pending swaps private and leaves unauthorized writes unapplied', async () => {
+  const id = await createPendingRequest();
+  const responsePath = `${requestsPath}/${id}/respond`;
+  expect(await request(responsePath, null, { action: 'accept' })).toMatchObject(
+    { status: 401 },
+  );
+  expect(
+    await request(responsePath, roommateId, { action: 'accept' }),
+  ).toMatchObject({ status: 403 });
+  expect(
+    await request(responsePath, outsiderId, { action: 'accept' }),
+  ).toMatchObject({ status: 403 });
+  expect(
+    await request(`${requestsPath}/${id}/cancel`, recipientId, {}),
+  ).toMatchObject({ status: 403 });
+
+  for (const url of [requestsPath, `${requestsPath}/outgoing`]) {
+    expect(await request(url, roommateId)).toEqual({
+      status: 200,
+      data: { choreSwapRequests: [] },
+    });
+    expect(await request(url, outsiderId)).toMatchObject({ status: 403 });
+  }
+
+  expect(
+    (await pool.query('SELECT id, status, responded_at FROM swap_requests'))
+      .rows,
+  ).toEqual([{ id, status: 'pending', responded_at: null }]);
+  await expectAssignment(requesterId);
+});
+
+test.each([
+  [
+    'completed',
+    "UPDATE chore_instances SET status = 'complete', completed_at = NOW() WHERE id = $1",
+    [instanceId],
+    requesterId,
+  ],
+  [
+    'reassigned',
+    'UPDATE chore_instances SET assignee_id = $2 WHERE id = $1',
+    [instanceId, roommateId],
+    roommateId,
+  ],
+])(
+  'saves cancellation when acceptance conflicts with a chore that was %s',
+  async (_change, update, values, assigneeId) => {
+    const id = await createPendingRequest();
+    await pool.query(update, values);
+    const responsePath = `${requestsPath}/${id}/respond`;
+
+    expect(
+      await request(responsePath, recipientId, { action: 'accept' }),
+    ).toEqual({
+      status: 409,
+      data: { error: 'This chore swap request is no longer valid.' },
+    });
+    await expectAssignment(assigneeId);
+    await expectRequestStatus(id, 'cancelled');
+
+    expect(
+      await request(responsePath, recipientId, { action: 'accept' }),
+    ).toEqual({
+      status: 409,
+      data: { error: 'This chore swap request has already been resolved.' },
+    });
+    expect(await request(requestsPath, recipientId)).toEqual({
+      status: 200,
+      data: { choreSwapRequests: [] },
+    });
+  },
+);
