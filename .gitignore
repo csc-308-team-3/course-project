@@ -4,3 +4,6 @@ node_modules/
 !.env.example
 
 backend/.env
+
+# test coverage reports
+coverage/

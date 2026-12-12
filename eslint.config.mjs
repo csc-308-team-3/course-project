@@ -5,7 +5,7 @@ import pluginReact from 'eslint-plugin-react';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
-  globalIgnores(['frontend/dist/**']),
+  globalIgnores(['frontend/dist/**', 'coverage/**', 'frontend/coverage/**']),
   {
     files: ['**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     plugins: { js },
