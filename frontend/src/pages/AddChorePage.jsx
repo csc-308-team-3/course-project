@@ -231,7 +231,11 @@ function AddChorePage() {
               required
             />
 
-            <label htmlFor="chore-assignee">Assigned roommate</label>
+            <label htmlFor="chore-assignee">
+              {form.type === 'recurring'
+                ? 'First assigned roommate'
+                : 'Assigned roommate'}
+            </label>
             <select
               id="chore-assignee"
               name="assigneeId"
@@ -248,6 +252,13 @@ function AddChorePage() {
                 </option>
               ))}
             </select>
+
+            {form.type === 'recurring' && (
+              <p className="form-field-hint">
+                This roommate receives the first occurrence. Future occurrences
+                rotate through the household members.
+              </p>
+            )}
 
             <label htmlFor="chore-instructions">Instructions</label>
             <textarea

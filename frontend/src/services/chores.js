@@ -79,3 +79,23 @@ export function setChoreInstanceCompletion(householdId, instanceId, completed) {
     },
   );
 }
+
+export async function generateChoreRotations(householdId, startDate, endDate) {
+  const response = await fetch(
+    `${apiBaseUrl}/api/households/${householdId}/chore-rotations/generate`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ startDate, endDate }),
+    },
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || 'Unable to generate chore rotations.');
+  }
+
+  return data;
+}

@@ -176,13 +176,18 @@ async function getRecurringChores(client, householdId) {
   const result = await client.query(
     `
       SELECT
-        id,
-        title,
-        recurrence_frequency AS frequency,
-        TO_CHAR(recurrence_start_date, 'YYYY-MM-DD') AS "recurrenceStartDate"
+        chores.id,
+        chores.title,
+        chores.recurrence_frequency AS frequency,
+        TO_CHAR(chores.recurrence_start_date, 'YYYY-MM-DD')
+          AS "recurrenceStartDate",
+        chore_instances.due_time AS "dueTime"
       FROM chores
-      WHERE household_id = $1
-        AND recurrence_frequency IN ('daily', 'weekly', 'monthly')
+      JOIN chore_instances
+        ON chore_instances.chore_id = chores.id
+        AND chore_instances.due_date = chores.recurrence_start_date
+      WHERE chores.household_id = $1
+        AND chores.recurrence_frequency IN ('daily', 'weekly', 'monthly')
       FOR UPDATE
     `,
     [householdId],
@@ -252,7 +257,13 @@ async function getOrCreateRotationMembers(client, choreId, householdId) {
   return getRotationMembers(client, choreId, householdId);
 }
 
-async function createInstanceIfMissing(client, choreId, assigneeId, dueDate) {
+async function createInstanceIfMissing(
+  client,
+  choreId,
+  assigneeId,
+  dueDate,
+  dueTime,
+) {
   const result = await client.query(
     `
       INSERT INTO chore_instances (
@@ -260,9 +271,10 @@ async function createInstanceIfMissing(client, choreId, assigneeId, dueDate) {
         chore_id,
         assignee_id,
         due_date,
+        due_time,
         status
       )
-      SELECT $1, $2, $3, $4::date, 'assigned'
+      SELECT $1, $2, $3, $4::date, $5::time, 'assigned'
       WHERE NOT EXISTS (
         SELECT 1
         FROM chore_instances
@@ -275,7 +287,7 @@ async function createInstanceIfMissing(client, choreId, assigneeId, dueDate) {
         assignee_id AS "assigneeId",
         TO_CHAR(due_date, 'YYYY-MM-DD') AS "dueDate"
     `,
-    [randomUUID(), choreId, assigneeId, dueDate],
+    [randomUUID(), choreId, assigneeId, dueDate, dueTime],
   );
 
   return result.rows[0] ?? null;
@@ -334,6 +346,7 @@ async function generateChoreRotations(userId, householdId, dateRange) {
           chore.id,
           assignee.userId,
           occurrence.dueDate,
+          chore.dueTime,
         );
 
         if (instance) {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import ChoreRotationPanel from '../components/household/ChoreRotationPanel';
 import HouseholdHeader from '../components/household/HouseholdHeader';
 import WeekSelector from '../components/household/WeekSelector';
 import IncomingSwapRequests from '../components/household/IncomingSwapRequests';
@@ -229,6 +230,14 @@ function HouseholdPage() {
           <IncomingSwapRequests
             requests={incomingChoreSwapRequests}
             onRespond={respondToRequest}
+          />
+
+          <ChoreRotationPanel
+            household={household}
+            user={user}
+            onAssignmentsGenerated={() =>
+              setBoardVersion((version) => version + 1)
+            }
           />
 
           <WeeklyChoreBoard
